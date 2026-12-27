@@ -45,3 +45,24 @@ mode, আর সব স্ক্রিনে **Liquid Glass** UI। Native enfor
 ### V5 — Installable APK (Phase 6)
 `python3 build_apk.py` → **`IshaAI.apk`** (~168 MB, signed v1+v2, aligned), patched UI সহ
 সরাসরি phone-এ install করা যাবে। Signing key backup: **`SIGNING-KEY-BACKUP.txt`** (অবশ্যই পড়ো)।
+
+## v12 — Home screen changed at the code level (not just HTML)
+
+Root cause of v11 not showing on the phone: the app's Home screen is the
+native `fragment_home.xml` layout. Its WebView loaded `orb.html` with no JS
+bridge, so edits to `assets/hud/index.html` never appeared on Home.
+
+v12 (`apply_home_takeover.py`, apktool 2.9.3 smali/layout rebuild):
+- Home WebView now loads `file:///android_asset/hud/index.html` fullscreen;
+  native top bar, bottom dock, greeting, cards and input bar are hidden
+  (all view IDs preserved).
+- New `HomeFragment$IshaHudListener` (implements the app's own `OrbListener`)
+  wires the mockup HUD to real app actions: orb/mic tap → voice assistant
+  (`handleMicOrOrbClick`), power → hold-to-talk (`handlePowerClick`),
+  settings gear → `SettingsActivity`, history → `MemoryActivity`.
+- `OrbHelper.setup()` registers the existing `JarvisBridge` JS interface, so
+  the HUD and the app's native voice/orb engine now talk to each other.
+- Touch handler on the WebView neutralized so HUD buttons receive taps.
+
+Result: the mockup HUD is now the actual Home screen; everything else
+(settings, memory, chat, voice, SOS, Power) is unchanged and reachable.
