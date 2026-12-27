@@ -223,3 +223,32 @@ Signing note: no project key existed anywhere (repo/Drive/Dropbox), so v17
 creates a fresh `isha_signing_key.pem` (cert SHA-256 9991…D7F5, backed up in
 SIGNING-KEY-BACKUP.txt). **The old install must be uninstalled once** before
 installing v17 — Android refuses in-place updates across signing keys.
+
+## v18 — Universal screen-off auto-reply + sender verification (version 2.3.0)
+
+Everything from v17 kept byte-identical; one new capability built on the
+existing notification → Gemini → RemoteInput pipeline:
+
+- **All platforms, screen OFF**: the reply engine (NotificationListener →
+  wake-locked manager → parser → Gemini brain → RemoteInput direct reply,
+  which works with the screen off) now accepts Telegram, Messenger, Facebook
+  and Instagram as well as WhatsApp. Owner away or phone locked — Isha still
+  answers in the same chat.
+- **Verify-first brain**: the Gemini system prompt now identifies *who* the
+  sender is and *what they truly want*; when unclear it asks one or two short
+  polite questions first (who / what / how urgent) and only then gives the
+  most probable answer. Urgent or emotional messages get warmth + a promised
+  personal callback; replies always use the sender's own language.
+- **Hard scam/privacy guard** (native, not just prompt): bKash/Nagad/rocket/
+  bank/OTP/loan/prize/KYC/“send money” keywords mark a message sensitive and
+  it is never auto-replied; the prompt also refuses to reveal location,
+  balances, OTPs or passwords.
+- **No duplicate replies**: FLAG_GROUP_SUMMARY bundle notifications are
+  ignored (research-backed dedupe), on top of the existing per-conversation
+  reply cap.
+- **Real Settings control**: new switch “স্ক্রিন বন্ধ থাকলেও সব প্ল্যাটফর্মে
+  অটো-রিপ্লাই” (default ON). The Settings bridge now mirrors the page’s
+  autopilot switches into the engine prefs (`wa_master_enabled`,
+  `wa_auto_reply_enabled`, `wa_universal_platforms`), so the toggles actually
+  drive the native engine.
+- Version 2.3.0 (code 230); single arm64 APK as always.

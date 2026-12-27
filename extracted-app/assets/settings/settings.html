@@ -1753,6 +1753,17 @@ img { -webkit-user-drag: none; }
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
+          <div class="switch-title">স্ক্রিন বন্ধ থাকলেও সব প্ল্যাটফর্মে অটো-রিপ্লাই</div>
+          <div class="switch-subtitle">WhatsApp, Messenger, Facebook, Telegram, Instagram — স্ক্রিন অফ বা আপনি বাইরে থাকলেও ইশা নোটিফিকেশন থেকে সরাসরি রিপ্লাই পাঠায়। আগে পাঠককে ভেরিফাই করে (কে, কী চাইছে, কত জরুরি — দরকার হলে প্রশ্ন করে), তারপর সম্ভাব্য উত্তর দেয়। OTP/ব্যাংক/টাকার বিষয়ে কখনো অটো-রিপ্লাই নয়।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchUniversalReply" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
           <div class="switch-title">উত্তর দেওয়ার আগে আগের chat পড়বে</div>
           <div class="switch-subtitle">She studies your earlier conversation with that person first, so every reply fits perfectly and sounds personal.</div>
         </div>
@@ -2407,7 +2418,7 @@ img { -webkit-user-drag: none; }
         <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
       </a>
       </div>
-      <div class="support-foot">Isha AI BY Shù Vrô • Version 2.2.0</div>
+      <div class="support-foot">Isha AI BY Shù Vrô • Version 2.3.0</div>
     </div>
   </div>
 
@@ -2655,6 +2666,7 @@ img { -webkit-user-drag: none; }
       const socCommentsVal = s.socialComments !== undefined ? s.socialComments : s.watchComments;
       if (socCommentsVal !== undefined && $id('switchSocialComments')) $id('switchSocialComments').checked = !!socCommentsVal;
       if (s.socialAutoReply !== undefined && $id('switchSocialAutoReply')) $id('switchSocialAutoReply').checked = !!s.socialAutoReply;
+      if (s.universalScreenOffReply !== undefined && $id('switchUniversalReply')) $id('switchUniversalReply').checked = !!s.universalScreenOffReply;
       const socHistoryVal = s.socialReadHistory !== undefined ? s.socialReadHistory : s.readConversationHistory;
       if (socHistoryVal !== undefined && $id('switchSocialReadHistory')) $id('switchSocialReadHistory').checked = !!socHistoryVal;
       const quietVal = s.socialQuietMode !== undefined ? s.socialQuietMode : s.quietMode;
@@ -2756,6 +2768,7 @@ img { -webkit-user-drag: none; }
       socialAutopilot: $checked('switchSocialAutopilot'),
       socialCommentsWatch: $checked('switchSocialComments'),
       socialAutoReply: $checked('switchSocialAutoReply'),
+      universalScreenOffReply: $checked('switchUniversalReply'),
       socialReadHistory: $checked('switchSocialReadHistory'),
       socialQuietMode: $checked('switchSocialQuiet'),
       notifyAnnounce: $checked('switchNotifyAnnounce'),
