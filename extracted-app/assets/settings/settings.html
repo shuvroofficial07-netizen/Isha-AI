@@ -677,6 +677,24 @@
   .creator-card{ animation:ishaFadeUp .6s .1s cubic-bezier(.22,1,.36,1) both; }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
 </style>
+
+<style>
+  /* ===== V14: Agent Modes + colorful premium controls ===== */
+  .mode-choices{ display:flex; gap:10px; }
+  .mode-choice{ flex:1; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:inherit;
+    border-radius:16px; padding:14px 6px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px;
+    transition:transform .2s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, background .25s ease; }
+  .mode-choice:active{ transform:scale(.96); }
+  .mode-choice .mc-emoji{ font-size:1.3rem; line-height:1; }
+  .mode-choice strong{ font-size:.95rem; }
+  .mode-choice small{ font-size:.68rem; opacity:.75; }
+  .mode-choice.selected.mode-caring{ background:linear-gradient(145deg,#fb7185,#e11d48); box-shadow:0 8px 22px rgba(244,63,94,.45); border-color:transparent; color:#fff; }
+  .mode-choice.selected.mode-normal{ background:linear-gradient(145deg,#8b5cf6,#6d28d9); box-shadow:0 8px 22px rgba(139,92,246,.45); border-color:transparent; color:#fff; }
+  .mode-choice.selected.mode-danger{ background:linear-gradient(145deg,#f87171,#dc2626); box-shadow:0 8px 22px rgba(248,113,113,.5); border-color:transparent; color:#fff; }
+  .range-input{ width:calc(100% - 54px); accent-color:#a855f7; height:26px; vertical-align:middle; }
+  .range-val{ display:inline-block; width:44px; text-align:right; font-weight:800; color:#d8b4fe; vertical-align:middle; }
+  .pro-subhead{ margin-top:22px; font-weight:800; font-size:.94rem; color:#e9d5ff; }
+</style>
 </head>
 <body>
 
@@ -851,6 +869,21 @@
         </select>
         <div class="field-hint">বাংলা কথার জন্য Multilingual v2 সেরা — ইশা বাংলায় স্বাভাবিকভাবে বলবে।</div>
       </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">ভয়েসের স্বাভাবিকতা · Stability</label>
+        <input type="range" class="range-input" id="elStabilityRange" min="0" max="100" value="50"><span class="range-val" id="elStabilityVal">50</span>
+        <div class="field-hint">বেশি = শান্ত ও স্থির কণ্ঠ, কম = বেশি আবেগী ও নাটকীয় কণ্ঠ। 50 সবার জন্য ভালো শুরু।</div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">স্পষ্টতা · Clarity</label>
+        <input type="range" class="range-input" id="elClarityRange" min="0" max="100" value="75"><span class="range-val" id="elClarityVal">75</span>
+        <div class="field-hint">বেশি = পরিচ্ছন্ন উচ্চারণ। বাংলা কথার জন্য 75 সেরা।</div>
+      </div>
+
+      <button type="button" class="save-pill-btn" id="elTestVoiceBtn" style="margin-top:16px; background:linear-gradient(120deg,#7c3aed,#db2777);">🎙️ ভয়েস শুনে দেখো · Test Voice</button>
+      <div class="field-hint" id="elTestStatus" style="margin-top:8px;"></div>
 
       <button type="button" class="save-pill-btn" onclick="saveAll()" style="margin-top:16px;">ভয়েস সেটিংস সেভ করো</button>
     </div>
@@ -1143,6 +1176,55 @@
       </div>
 
       <div class="social-note">Works only with accounts already signed in on this phone — Isha never asks for your passwords. Sensitive chats (money, complaints, serious matters) are never auto-replied: she keeps those waiting safely for you.</div>
+
+      <div class="pro-subhead">🚀 Pro Manager — hashtag · thumbnail · upload · inbox</div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">Hashtag স্টাইল</label>
+        <select class="select-input" id="tagStyleSelect"><option value="mixed" selected>Trending + বাংলা mix (সেরা)</option><option value="trending">শুধু Trending English</option><option value="bangla">শুধু বাংলা hashtag</option><option value="english">শুধু English hashtag</option></select>
+        <div class="field-hint">ইশা পোস্ট অনুযায়ী সেরা hashtag বানাবে — reach বাড়ানোর নিয়ম মেনে।</div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">Hashtag সংখ্যা</label>
+        <input type="range" class="range-input" id="tagMaxRange" min="3" max="15" value="10"><span class="range-val" id="tagMaxVal">10</span>
+        <div class="field-hint">Facebook/TikTok-এর জন্য 5–10টি সবচেয়ে কার্যকর।</div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">Thumbnail স্টাইল</label>
+        <select class="select-input" id="thumbStyleSelect"><option value="premium" selected>Premium Bold — বড় টেক্সট + glow</option><option value="pop">Pop Color — রঙিন ও চোখে পড়ার মতো</option><option value="minimal">Minimal Clean — সাদামাটা ও পরিষ্কার</option><option value="cinematic">Cinematic — সিনেমার পোস্টারের মতো</option></select>
+        <div class="field-hint">ভিডিওর thumbnail ইশা এই স্টাইলে নিজে তৈরি করবে — title text সহ।</div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">পোস্টের সেরা সময়</label>
+        <select class="select-input" id="postTimePrefSelect"><option value="auto" selected>Auto — audience অনুযায়ী সেরা সময়ে</option><option value="morning">সকাল (8–10টা)</option><option value="evening">সন্ধ্যা (7–9টা)</option><option value="night">রাত (9–11টা)</option></select>
+        <div class="field-hint">সঠিক নিয়মে upload: ইশা সেরা সময় বেছে পোস্ট করবে।</div>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">ইনবক্স ও কমেন্ট মনিটর করবে</div>
+          <div class="switch-subtitle">নতুন মেসেজ/কমেন্ট এলে ইশা পড়ে বুঝবে, তারপর তোমার স্টাইলে reply দেবে (Smart Reply rules প্রযোজ্য)।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchInboxMonitor"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">মনিটর interval</label>
+        <select class="select-input" id="inboxIntervalSelect"><option value="5">প্রতি ৫ মিনিট</option><option value="15" selected>প্রতি ১৫ মিনিট</option><option value="60">প্রতি ১ ঘণ্টা</option></select>
+        <div class="field-hint">বেশি ঘন ঘন check করলে battery বেশি খাবে — 15 মিনিট ব্যালান্সড।</div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">Comment reply-এর tone</label>
+        <select class="select-input" id="commentToneSelect"><option value="myStyle" selected>আমার নিজের স্টাইলে (শিখে নেবে)</option><option value="friendly">বন্ধুসুলভ ও মজার</option><option value="formal">ভদ্র ও formal</option></select>
+        <div class="field-hint">ইশা তোমার আগের লেখা পড়ে সেই tone-এই comment-এর reply লিখবে।</div>
+      </div>
     </div>
   </div>
 
@@ -1207,6 +1289,41 @@
           <option value="30">৩০ সেকেন্ড</option>
         </select>
         <div class="field-hint">ইশা একটু সময় নিয়ে পুরো context বুঝে তারপর reply পাঠাবে — মানুষের মতোই।</div>
+
+      <div class="pro-subhead">🧠 Style Learning — তোমার মতো করেই লিখবে</div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">আমার কথা বলার স্টাইল শিখবে</div>
+          <div class="switch-subtitle">আগের chat পড়ে তুমি কীভাবে লেখো — বাংলা/English, tone, emoji — সব শিখে সেই স্টাইলেই reply লিখবে।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSrStyleLearn" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">পাঠানোর আগে আমার অনুমতি নেবে</div>
+          <div class="switch-subtitle">Reply তৈরি হলে প্রথমে তোমাকে দেখাবে। তুমি OK বললেই যাবে — না বুঝে কখনোই reply পাঠাবে না।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSrApproval" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">একই ভাষায় reply দেবে</div>
+          <div class="switch-subtitle">কেউ বাংলায় লিখলে বাংলায়, English লিখলে English-এ — ভাষা মিলিয়ে কথা বলবে।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSrLangMatch" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
       </div>
     </div>
   </div>
@@ -1507,6 +1624,92 @@
       </div>
     </div>
   </div>
+  <!-- 9e. Agent Modes + Companion (V14) -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>
+      </div>
+      <div class="section-title">এজেন্ট মোড · Agent Modes</div>
+    </div>
+    <div class="card">
+      <div class="mode-choices">
+        <button type="button" class="mode-choice mode-caring" data-mode="caring"><span class="mc-emoji">♡</span><strong>Caring</strong><small>যত্নশীল সঙ্গী</small></button>
+        <button type="button" class="mode-choice mode-normal selected" data-mode="normal"><span class="mc-emoji">●</span><strong>Normal</strong><small>ব্যালান্সড মোড</small></button>
+        <button type="button" class="mode-choice mode-danger" data-mode="danger"><span class="mc-emoji">⚠</span><strong>Danger</strong><small>সুরক্ষা মোড</small></button>
+      </div>
+<div class="switch-row" style="margin-top:16px;">
+        <div class="switch-label-area">
+          <div class="switch-title">পরিস্থিতি অনুযায়ী অটো-সুইচ</div>
+          <div class="switch-subtitle">রাতে (১১টা–৫টা) Caring, জরুরি নোটিফিকেশন বা নেটওয়ার্ক অফলাইনে Danger, বাকি সময় Normal।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchModeAuto" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="field-hint" style="margin-top:12px;">Home screen-এর ♡ Caring / Normal / ⚠ Danger pill থেকেও যেকোনো সময় মোড বদলাতে পারবে — ৫ মিনিটের জন্য তোমার পছন্দই প্রাধান্য পাবে।</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3 13.3 3 9.3 3 6.4 5.2 4.5 7.7 4.5c1.7 0 3.3.9 4.3 2.4 1-1.5 2.6-2.4 4.3-2.4 2.5 0 4.7 1.9 4.7 4.8 0 4-4 7.2-9 11.2z"/></svg>
+      </div>
+      <div class="section-title">কম্প্যানিয়ন কেয়ার · Companion Care</div>
+    </div>
+    <div class="card">
+      <div class="field-hint" style="margin-top:0;">ইশা শুধু assistant না — তোমার লাইফ পার্টনারের মতো সবকিছুর খেয়াল রাখবে, মন বুঝবে, রাগ ভাঙাবে।</div>
+<div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">সঙ্গী মোড (Companion)</div>
+          <div class="switch-subtitle">ইশা তোমার কাছের মানুষের মতো আচরণ করবে — যত্ন, আবেগ আর খোঁজখবর সহ।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchCompanionMode" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+<div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">খোঁজখবর নেবে</div>
+          <div class="switch-subtitle">সকালের greeting, পানি খাওয়ার reminder, খাবার আর ঘুমের খেয়াল — নিয়মিত যত্ন।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchCareCheckins" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+<div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">মন বুঝবে</div>
+          <div class="switch-subtitle">তোমার মুড বুঝে কথা বলবে — আনন্দে হাসবে, মন খারাপ হলে পাশে থাকবে।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchMoodCompanion" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+<div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">রাগ ভাঙাবে</div>
+          <div class="switch-subtitle">তুমি রাগ করলে ইশা রাগ করবে না — বুঝিয়ে, ভালোবাসা দিয়ে শান্ত করবে।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchAngerSoothe" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">রাগ ভাঙানোর স্টাইল</label>
+        <select class="select-input" id="sootheStyleSelect"><option value="soft" selected>নরম — ভালোবাসা দিয়ে বোঝাবে</option><option value="humorous">মজার ছলে হাসিয়ে ভাঙাবে</option><option value="deep">গভীর কথা — মন খুলে কথা বলবে</option></select>
+        <div class="field-hint">তোমার মুড অনুযায়ী ইশা নিজেই ঠিক করবে কোনভাবে শান্ত করা ভালো।</div>
+      </div>
+    </div>
+  </div>
+
   <!-- 10. Support Center -->
   <div class="section">
     <div class="section-header">
@@ -1539,7 +1742,7 @@
         <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
       </a>
       </div>
-      <div class="support-foot">Isha AI BY Shù Vrô • Version 2.0.0</div>
+      <div class="support-foot">Isha AI BY Shù Vrô • Version 2.1.0</div>
     </div>
   </div>
 
@@ -1828,6 +2031,24 @@
       if (s.dailyPostTime !== undefined && $id('dailyPostTimeSelect')) $id('dailyPostTimeSelect').value = s.dailyPostTime;
       if (s.contentNiche !== undefined && $id('contentNicheInput')) $id('contentNicheInput').value = s.contentNiche || '';
       if (s.agentModeEnabled !== undefined && $id('switchAgentMode')) $id('switchAgentMode').checked = !!s.agentModeEnabled;
+      if (s.elevenStability !== undefined && $id('elStabilityRange')) $id('elStabilityRange').value = s.elevenStability;
+      if (s.elevenClarity !== undefined && $id('elClarityRange')) $id('elClarityRange').value = s.elevenClarity;
+      if (s.hashtagStyle !== undefined && $id('tagStyleSelect')) $id('tagStyleSelect').value = s.hashtagStyle;
+      if (s.hashtagMax !== undefined && $id('tagMaxRange')) $id('tagMaxRange').value = s.hashtagMax;
+      if (s.thumbnailStyle !== undefined && $id('thumbStyleSelect')) $id('thumbStyleSelect').value = s.thumbnailStyle;
+      if (s.postTimePreference !== undefined && $id('postTimePrefSelect')) $id('postTimePrefSelect').value = s.postTimePreference;
+      if (s.inboxMonitor !== undefined && $id('switchInboxMonitor')) $id('switchInboxMonitor').checked = !!s.inboxMonitor;
+      if (s.inboxIntervalMin !== undefined && $id('inboxIntervalSelect')) $id('inboxIntervalSelect').value = String(s.inboxIntervalMin);
+      if (s.commentTone !== undefined && $id('commentToneSelect')) $id('commentToneSelect').value = s.commentTone;
+      if (s.smartStyleLearn !== undefined && $id('switchSrStyleLearn')) $id('switchSrStyleLearn').checked = !!s.smartStyleLearn;
+      if (s.smartApprovalFirst !== undefined && $id('switchSrApproval')) $id('switchSrApproval').checked = !!s.smartApprovalFirst;
+      if (s.smartLanguageMatch !== undefined && $id('switchSrLangMatch')) $id('switchSrLangMatch').checked = !!s.smartLanguageMatch;
+      if (s.agentModeAuto !== undefined && $id('switchModeAuto')) $id('switchModeAuto').checked = !!s.agentModeAuto;
+      if (s.companionMode !== undefined && $id('switchCompanionMode')) $id('switchCompanionMode').checked = !!s.companionMode;
+      if (s.careCheckins !== undefined && $id('switchCareCheckins')) $id('switchCareCheckins').checked = !!s.careCheckins;
+      if (s.moodCompanion !== undefined && $id('switchMoodCompanion')) $id('switchMoodCompanion').checked = !!s.moodCompanion;
+      if (s.angerSoothe !== undefined && $id('switchAngerSoothe')) $id('switchAngerSoothe').checked = !!s.angerSoothe;
+      if (s.sootheStyle !== undefined && $id('sootheStyleSelect')) $id('sootheStyleSelect').value = s.sootheStyle;
       if (s.proactiveAssistant !== undefined && $id('switchProactiveAssistant')) $id('switchProactiveAssistant').checked = !!s.proactiveAssistant;
       if (s.morningBriefing !== undefined && $id('switchMorningBriefing')) $id('switchMorningBriefing').checked = !!s.morningBriefing;
       if (s.liveTranslateMode !== undefined && $id('switchLiveTranslate')) $id('switchLiveTranslate').checked = !!s.liveTranslateMode;
@@ -1901,6 +2122,25 @@
       dailyPostTime: ($id('dailyPostTimeSelect') ? $id('dailyPostTimeSelect').value : '19:00'),
       contentNiche: ($id('contentNicheInput') ? $id('contentNicheInput').value.trim() : ''),
       agentModeEnabled: $checked('switchAgentMode'),
+      agentMode: (window.__ishaAgentModeSetting || 'normal'),
+      agentModeAuto: $checked('switchModeAuto'),
+      companionMode: $checked('switchCompanionMode'),
+      careCheckins: $checked('switchCareCheckins'),
+      moodCompanion: $checked('switchMoodCompanion'),
+      angerSoothe: $checked('switchAngerSoothe'),
+      sootheStyle: ($id('sootheStyleSelect') ? $id('sootheStyleSelect').value : 'soft'),
+      elevenStability: parseInt(($id('elStabilityRange') ? $id('elStabilityRange').value : '50'), 10) || 0,
+      elevenClarity: parseInt(($id('elClarityRange') ? $id('elClarityRange').value : '75'), 10) || 0,
+      hashtagStyle: ($id('tagStyleSelect') ? $id('tagStyleSelect').value : 'mixed'),
+      hashtagMax: parseInt(($id('tagMaxRange') ? $id('tagMaxRange').value : '10'), 10) || 10,
+      thumbnailStyle: ($id('thumbStyleSelect') ? $id('thumbStyleSelect').value : 'premium'),
+      postTimePreference: ($id('postTimePrefSelect') ? $id('postTimePrefSelect').value : 'auto'),
+      inboxMonitor: $checked('switchInboxMonitor'),
+      inboxIntervalMin: parseInt(($id('inboxIntervalSelect') ? $id('inboxIntervalSelect').value : '15'), 10) || 15,
+      commentTone: ($id('commentToneSelect') ? $id('commentToneSelect').value : 'myStyle'),
+      smartStyleLearn: $checked('switchSrStyleLearn'),
+      smartApprovalFirst: $checked('switchSrApproval'),
+      smartLanguageMatch: $checked('switchSrLangMatch'),
       proactiveAssistant: $checked('switchProactiveAssistant'),
       morningBriefing: $checked('switchMorningBriefing'),
       liveTranslateMode: $checked('switchLiveTranslate'),
@@ -1973,6 +2213,72 @@
     });
   });
 } catch (e) { /* settings links keep their default behavior as fallback */ } })();
+</script>
+
+<script>
+/* ===== V14: mode choices, range labels, ElevenLabs voice preview ===== */
+(function(){ try {
+  var modeBtns = document.querySelectorAll('.mode-choice');
+  function paintMode(m){
+    modeBtns.forEach(function(b){ b.classList.toggle('selected', b.getAttribute('data-mode') === m); });
+  }
+  var savedMode = 'normal';
+  try { savedMode = localStorage.getItem('ishaAgentMode') || 'normal'; } catch (e) {}
+  if (savedMode !== 'caring' && savedMode !== 'danger') savedMode = 'normal';
+  window.__ishaAgentModeSetting = savedMode;
+  paintMode(savedMode);
+  modeBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var m = b.getAttribute('data-mode');
+      window.__ishaAgentModeSetting = m;
+      paintMode(m);
+      try { localStorage.setItem('ishaAgentMode', m); } catch (e) {}
+    });
+  });
+
+  [['elStabilityRange', 'elStabilityVal'], ['elClarityRange', 'elClarityVal'], ['tagMaxRange', 'tagMaxVal']].forEach(function(pair){
+    var r = document.getElementById(pair[0]), v = document.getElementById(pair[1]);
+    if (r && v) {
+      var sync = function(){ v.textContent = r.value; };
+      r.addEventListener('input', sync);
+      sync();
+    }
+  });
+
+  var testBtn = document.getElementById('elTestVoiceBtn');
+  if (testBtn) testBtn.addEventListener('click', function(){
+    var st = document.getElementById('elTestStatus');
+    function say(t){ if (st) st.textContent = t; }
+    var keyEl = document.getElementById('elevenApiKeyInput');
+    var voiceEl = document.getElementById('elevenVoiceIdInput');
+    var modelEl = document.getElementById('elevenModelSelect');
+    var key = keyEl ? keyEl.value.trim() : '';
+    var voice = voiceEl ? voiceEl.value.trim() : '';
+    if (!key || !voice) { say('ভয়েস শুনতে আগে ElevenLabs API Key আর Voice ID দাও, তারপর Save করো।'); return; }
+    if (typeof fetch !== 'function') { say('এই ডিভাইসে সরাসরি preview চলবে না — Save করে Isha-কে কথা বলতে বলো।'); return; }
+    say('ভয়েস তৈরি হচ্ছে… 🎙️');
+    var stab = document.getElementById('elStabilityRange');
+    var clar = document.getElementById('elClarityRange');
+    fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(voice), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'xi-api-key': key },
+      body: JSON.stringify({
+        text: 'হ্যালো! আমি ইশা, তোমার AI সঙ্গী। কেমন আছো তুমি?',
+        model_id: modelEl ? modelEl.value : 'eleven_multilingual_v2',
+        voice_settings: {
+          stability: stab ? stab.value / 100 : 0.5,
+          similarity_boost: clar ? clar.value / 100 : 0.75
+        }
+      })
+    }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+      .then(function(blob){
+        var a = new Audio(URL.createObjectURL(blob));
+        a.play();
+        say('শুনতে পাচ্ছো? 😊 পছন্দ হলে ভয়েস সেটিংস সেভ করো।');
+      })
+      .catch(function(e){ say('ভয়েস তৈরি হয়নি (' + (e && e.message ? e.message : 'network') + ') — API Key / Voice ID ঠিক আছে কিনা দেখো।'); });
+  });
+} catch (e) { /* v14 settings helpers are best-effort */ } })();
 </script>
 </body>
 </html>

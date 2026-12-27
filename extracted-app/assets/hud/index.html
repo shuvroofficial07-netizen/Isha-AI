@@ -745,6 +745,31 @@
     -webkit-background-clip:text; background-clip:text; color:transparent; animation:v13Shimmer 6s linear infinite; }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
 </style>
+
+<style>
+  /* ===== V14 AGENT MODES (Caring / Normal / Danger) ===== */
+  @keyframes v14GlowCaring{ 0%,100%{ filter:drop-shadow(0 0 6px rgba(251,113,133,.5));} 50%{ filter:drop-shadow(0 0 24px rgba(251,113,133,.95));} }
+  @keyframes v14GlowDanger{ 0%,100%{ filter:drop-shadow(0 0 6px rgba(248,113,113,.55));} 50%{ filter:drop-shadow(0 0 26px rgba(248,113,113,1));} }
+  body[data-agent-mode="caring"]::before{ background:
+    radial-gradient(38% 30% at 18% 12%, rgba(244,63,94,.30), transparent 70%),
+    radial-gradient(34% 28% at 84% 22%, rgba(251,113,133,.22), transparent 70%),
+    radial-gradient(42% 34% at 50% 88%, rgba(217,70,239,.18), transparent 70%); }
+  body[data-agent-mode="danger"]::before{ background:
+    radial-gradient(38% 30% at 18% 12%, rgba(220,38,38,.34), transparent 70%),
+    radial-gradient(34% 28% at 84% 22%, rgba(249,115,22,.22), transparent 70%),
+    radial-gradient(42% 34% at 50% 88%, rgba(220,38,38,.20), transparent 70%); }
+  #hud[data-agent-mode="caring"] #reactor-assembly{ animation-name:v14GlowCaring; }
+  #hud[data-agent-mode="danger"] #reactor-assembly{ animation-name:v14GlowDanger; }
+  .agent-mode-switch{ display:flex; gap:8px; justify-content:center; margin:10px auto 0; flex-wrap:wrap; }
+  .mode-pill{ border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#e9d5ff;
+    border-radius:999px; padding:8px 16px; font-size:.8rem; font-weight:700; cursor:pointer;
+    backdrop-filter:blur(6px); transition:transform .2s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, background .25s ease, opacity .2s ease; }
+  .mode-pill:active{ transform:scale(.94); }
+  .mode-pill:not(.active){ opacity:.6; }
+  .mode-pill.active.mode-caring{ background:linear-gradient(120deg,#fb7185,#e11d48); border-color:transparent; color:#fff; box-shadow:0 6px 20px rgba(244,63,94,.55); }
+  .mode-pill.active.mode-normal{ background:linear-gradient(120deg,#8b5cf6,#6d28d9); border-color:transparent; color:#fff; box-shadow:0 6px 20px rgba(139,92,246,.55); }
+  .mode-pill.active.mode-danger{ background:linear-gradient(120deg,#f87171,#dc2626); border-color:transparent; color:#fff; box-shadow:0 6px 22px rgba(248,113,113,.65); }
+</style>
 </head>
 <body>
 <div class="grid-bg"></div>
@@ -760,7 +785,7 @@
         <span class="v7-brand-by">— by Shù Vrô —</span>
       </div>
     </div>
-    <div class="v7-premium">💎 Premium Edition<small>v2.0.0 • New Generation 💜</small></div>
+    <div class="v7-premium">💎 Premium Edition<small>v2.1.0 • Agent Modes 💜</small></div>
     <div class="header-actions">
       <div id="live-clock" style="display: none;"></div>
       <button type="button" class="hdr-btn" id="btn-help-center" title="Help Center" aria-label="Open Help Center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg></button>
@@ -781,6 +806,11 @@
     </div>
     <div class="voice-lock-chip" id="voice-lock-chip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></svg><span>শুধু অ্যাডমিনের ভয়েস — তোমার অপেক্ষায়</span></div>
     <div class="voice-lock-chip agent-chip" id="agent-chip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg><span id="agent-chip-text">এজেন্ট মোড প্রস্তুত</span></div>
+    <div class="agent-mode-switch" id="agent-mode-switch" role="group" aria-label="Agent mode">
+      <button type="button" class="mode-pill mode-caring" id="mode-btn-caring" data-mode="caring" aria-pressed="false">♡ Caring</button>
+      <button type="button" class="mode-pill mode-normal active" id="mode-btn-normal" data-mode="normal" aria-pressed="true">Normal</button>
+      <button type="button" class="mode-pill mode-danger" id="mode-btn-danger" data-mode="danger" aria-pressed="false">⚠ Danger</button>
+    </div>
         <div class="v7-hero">
       <img class="v7-avatar" src="isha-hero.jpg" alt="Isha — your personal AI companion">
       <div class="v7-greet">Hello,<br>Shuvro. <span>♡</span></div>
@@ -1479,6 +1509,86 @@
       if (b && typeof b.openUrl === 'function') { ev.preventDefault(); b.openUrl(a.href); }
     });
   });
+})();
+</script>
+
+<script>
+/* ===== V14: Agent Modes — Caring / Normal / Danger with situation auto-switch ===== */
+(function(){
+  'use strict';
+  var MODES = { caring: 1, normal: 1, danger: 1 };
+  var current = 'normal';
+  var manualLockUntil = 0;
+  var lastBridgeMode = null;
+  function storedMode(){
+    try { var m = localStorage.getItem('ishaAgentMode'); return MODES[m] ? m : null; }
+    catch (e) { return null; }
+  }
+  function persist(m){ try { localStorage.setItem('ishaAgentMode', m); } catch (e) {} }
+  function applyMode(m, source){
+    if (!MODES[m]) m = 'normal';
+    var changed = (m !== current);
+    current = m;
+    if (document.body) document.body.dataset.agentMode = m;
+    var hudEl = document.getElementById('hud');
+    if (hudEl) hudEl.dataset.agentMode = m;
+    ['caring', 'normal', 'danger'].forEach(function(x){
+      var b = document.getElementById('mode-btn-' + x);
+      if (b) {
+        var on = (x === m);
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    });
+    persist(m);
+    if (changed && lastBridgeMode !== m) {
+      lastBridgeMode = m;
+      var br = window.JarvisBridge;
+      if (br && typeof br.setAgentMode === 'function') {
+        try { br.setAgentMode(m); } catch (e) { /* native persistence is best-effort */ }
+      }
+    }
+  }
+  function manual(m){ manualLockUntil = Date.now() + 5 * 60 * 1000; applyMode(m, 'manual'); }
+  function autoAllowed(){ return Date.now() >= manualLockUntil; }
+  ['caring', 'normal', 'danger'].forEach(function(x){
+    var b = document.getElementById('mode-btn-' + x);
+    if (b) b.addEventListener('click', function(){ manual(x); });
+  });
+  applyMode(storedMode() || 'normal', 'init');
+  lastBridgeMode = current; /* don't bother the native side just for opening the app */
+  window.IshaAgentMode = {
+    set: function(m){ manual(m); },
+    get: function(){ return current; }
+  };
+  /* Situation auto-switch 1: night hours -> Caring */
+  function nightRule(){
+    if (!autoAllowed()) return;
+    var hr = new Date().getHours();
+    if (hr >= 23 || hr < 5) applyMode('caring', 'auto-night');
+  }
+  nightRule();
+  setInterval(nightRule, 60000);
+  /* Situation auto-switch 2: urgent notification -> Danger (protective) */
+  var _notify = window.setNotificationAlert;
+  if (typeof _notify === 'function') {
+    window.setNotificationAlert = function(title, body){
+      _notify.apply(this, arguments);
+      if (autoAllowed()) applyMode('danger', 'auto-notify');
+    };
+    if (window.IshaNotify) window.IshaNotify.alert = window.setNotificationAlert;
+  }
+  /* Situation auto-switch 3: offline -> Danger, back online -> Normal */
+  var _conn = window.setConnectionStatus;
+  if (typeof _conn === 'function') {
+    window.setConnectionStatus = function(status){
+      _conn.apply(this, arguments);
+      if (!autoAllowed()) return;
+      if (String(status).toUpperCase() === 'OFFLINE') applyMode('danger', 'auto-offline');
+      else if (current === 'danger') applyMode('normal', 'auto-online');
+    };
+    window.updateConnectionStatus = window.setConnectionStatus;
+  }
 })();
 </script>
 </body>

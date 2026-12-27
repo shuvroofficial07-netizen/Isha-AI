@@ -493,3 +493,25 @@ HUD hook: `window.setAgentStatus(text)` (null = chip লুকাও) — progre
 - `CallScreeningService`: নম্বরের reputation (local DB) + on-device spam classifier।
   অচেনা নম্বর → IVR-এ নাম জিজ্ঞেস, owner-কে card দেখাও (HUD `setAgentStatus`)।
   Scam keyword/pattern মিললে decline। Banking/OTP-ধাঁচের নম্বর কখনো auto-answer নয়।
+
+## 10. Agent Modes, Companion Care & Social Pro (v14 status)
+
+Implemented live in v14 (codebase):
+- Mode selection (Caring/Normal/Danger) in HUD + Settings; situation
+  auto-switch rules in HUD JS (night→Caring, urgent notification/offline→
+  Danger); manual lock 5 min.
+- `JarvisBridge.setAgentMode(String)` → listener persists to
+  SharedPreferences `isha_agent/mode` (native brain can branch on it).
+- ElevenLabs Test Voice button plays a real API preview from the WebView.
+- Settings toggles/keys for companion care, anger-soothing style, hashtag/
+  thumbnail/post-time preferences, inbox monitor, comment tone, Smart
+  Reply style-learning + approval-first + language match (all in saveAll).
+
+Still needs native engines (user's platform tokens required):
+- Scheduler that actually executes care check-ins (WorkManager + TTS lines).
+- Mood/anger detection from conversation text → soothing reply templates.
+- Social execution: post creation/upload per platform rules, thumbnail
+  rendering (image pipeline), hashtag generator service, comment/inbox
+  monitoring via notification-listener/accessibility, approve-first queue.
+- ElevenLabs TTS audio routed into the native voice pipeline (preview is
+  WebView-only today).

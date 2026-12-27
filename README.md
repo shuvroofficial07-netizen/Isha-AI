@@ -90,3 +90,28 @@ v12 APK, plus HUD/settings HTML):
 - **Version 2.0.0** (versionCode 200), developer credit "Shuvro" on the
   Help Center and existing HUD/settings attribution.
 - Regression suites: 154/154 (support expectations extended with WhatsApp).
+
+## v14 — Agent Modes, Companion Care, Social Pro (version 2.1.0)
+
+- **Three agent modes — Caring ♡ / Normal / Danger ⚠**: switchable from the
+  HUD pills and from Settings → Agent Modes. Situation auto-switch in the
+  HUD: night (23:00–05:00) → Caring, urgent notification or offline →
+  Danger, back online → Normal; a manual tap locks the choice for 5 minutes.
+  The mode recolours the whole HUD (rose aurora/glow, purple, alert red) and
+  is persisted natively via the new `JarvisBridge.setAgentMode()` →
+  SharedPreferences `isha_agent/mode` (`apply_agent_modes_v14.py`).
+- **Companion Care settings**: life-partner mode, care check-ins (morning /
+  water / food / sleep), mood companion, and anger-soothing with style
+  (soft / humorous / deep) — Isha calms instead of arguing back.
+- **ElevenLabs upgrade**: Stability + Clarity sliders and a working
+  **Test Voice** button (plays a real ElevenLabs preview when API key +
+  Voice ID are set) alongside the existing key/voice/model fields.
+- **Social Media Manager Pro settings**: hashtag style + count, thumbnail
+  style, best-time posting preference, inbox/comment monitor toggle +
+  interval, comment tone.
+- **Smart Reply Pro**: style learning (reads your past chats first),
+  approval-before-send, and same-language replies — never replies without
+  understanding (extends the v9 Smart Reply rules).
+- Version 2.1.0 (code 210). Regression 154/154. Native engines for actual
+  posting/thumbnail rendering/auto-reply execution remain specified in
+  `NATIVE-PATCH.md` §§8–10 (need the user's platform tokens).
