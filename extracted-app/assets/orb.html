@@ -2,6 +2,169 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+/* ============================================================================
+   ISHA AI — ADAPTIVE PERFORMANCE LAYER (v17)
+   Injected first in <head> of every screen so the right quality tier is on
+   <html> BEFORE the first paint (no flash of heavy effects, no re-layout).
+
+   It never disables a feature: it only picks how expensive the *decoration*
+   is, from the device's real capability, then verifies that choice by
+   measuring actual frame times for the first second and downgrading if the
+   phone is struggling (this is what keeps a Galaxy S8+ smooth).
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var win = window;
+  var nav = win.navigator || {};
+  var PAGE = 'orb';
+  var STORE_KEY = 'ishaPerfTier';
+  var TIERS = { low: 0, mid: 1, high: 2 };
+  var ORDER = ['low', 'mid', 'high'];
+  var current = 'high';
+
+  function num(v, fallback) {
+    v = Number(v);
+    return isFinite(v) ? v : fallback;
+  }
+
+  function stored() {
+    try {
+      var v = win.localStorage && win.localStorage.getItem(STORE_KEY);
+      return TIERS[v] !== undefined ? v : null;
+    } catch (e) { return null; }
+  }
+
+  /* ---------------------------------------------------- capability estimate */
+  function detect() {
+    var forced = stored();
+    if (forced) return forced;
+
+    var score = 0;
+    var cores = num(nav.hardwareConcurrency, 4);
+    var mem = num(nav.deviceMemory, 4); /* Chrome-only API; 4 means "unknown" */
+
+    if (cores <= 2) score += 3; else if (cores <= 4) score += 2; else if (cores <= 6) score += 1;
+    if (mem <= 2) score += 3; else if (mem <= 3) score += 2; else if (mem <= 4) score += 1;
+
+    /* fill-rate: how many physical pixels the GPU pushes every frame */
+    var dpr = num(win.devicePixelRatio, 1);
+    var sw = num(win.screen && win.screen.width, 360) * dpr;
+    var sh = num(win.screen && win.screen.height, 740) * dpr;
+    var px = sw * sh;
+    if (px > 3.6e6) score += 2; else if (px > 2.2e6) score += 1;
+
+    /* WebView age — an old Android System WebView is the usual reason a page
+       that is fine on a new phone stutters on an old one */
+    var m = /(?:Chrome|CriOS)\/(\d+)/.exec(nav.userAgent || '');
+    var chrome = m ? num(m[1], 120) : 120;
+    if (chrome < 70) score += 3; else if (chrome < 90) score += 2; else if (chrome < 110) score += 1;
+
+    var a = /Android (\d+)/.exec(nav.userAgent || '');
+    if (a && num(a[1], 14) <= 8) score += 1;
+
+    try {
+      if (win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches) score += 4;
+    } catch (e) { /* matchMedia is always there in a WebView, but stay safe */ }
+
+    try {
+      var c = nav.connection;
+      if (c && (c.saveData || /(^|-)2g/.test(String(c.effectiveType || '')))) score += 1;
+    } catch (e) { /* not exposed everywhere */ }
+
+    return score >= 5 ? 'low' : (score >= 3 ? 'mid' : 'high');
+  }
+
+  function apply(tier, reason) {
+    if (TIERS[tier] === undefined) tier = 'mid';
+    current = tier;
+    try { root.setAttribute('data-perf', tier); } catch (e) {}
+    try { root.setAttribute('data-perf-reason', reason || 'detect'); } catch (e) {}
+    try {
+      if (win.localStorage && !stored()) win.localStorage.setItem(STORE_KEY + 'Auto', tier);
+    } catch (e) {}
+  }
+
+  function downgrade(reason) {
+    var i = TIERS[current];
+    if (i > 0) apply(ORDER[i - 1], reason);
+  }
+
+  /* ------------------------------------------------- real frame-time probe */
+  /* Measures ~1 s of real frames after the page settles. If the phone cannot
+     hold a comfortable frame rate with the chosen tier, drop one tier. The
+     probe then removes itself — it must not cost anything long term. */
+  function probe() {
+    if (current === 'low') return;
+    var frames = [];
+    var last = 0;
+    var started = 0;
+    var raf = win.requestAnimationFrame;
+    if (typeof raf !== 'function') return;
+
+    function step(ts) {
+      if (!started) { started = ts; last = ts; raf.call(win, step); return; }
+      var dt = ts - last;
+      last = ts;
+      if (dt > 0 && dt < 500) frames.push(dt);
+      if (ts - started < 1100 && frames.length < 90) { raf.call(win, step); return; }
+      if (!frames.length) return;
+      frames.sort(function (x, y) { return x - y; });
+      var median = frames[frames.length >> 1];
+      if (median > 34) downgrade('frames:' + Math.round(median) + 'ms');
+      else if (median > 23 && current === 'high') downgrade('frames:' + Math.round(median) + 'ms');
+    }
+
+    function begin() {
+      try { raf.call(win, step); } catch (e) { /* never break the page */ }
+    }
+    if (document.readyState === 'complete') setTimeout(begin, 120);
+    else win.addEventListener('load', function () { setTimeout(begin, 120); });
+  }
+
+  /* ------------------------------------- freeze everything while not shown */
+  function syncVisibility() {
+    try { root.setAttribute('data-paused', document.hidden ? '1' : '0'); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', syncVisibility);
+  syncVisibility();
+
+  /* ------------------------------------------------------------- public API */
+  apply(detect(), 'detect');
+  probe();
+
+  /* Page identity: set on <html> right away (so the responsive rules are in
+     effect from the first paint) and again on <body> once it exists. */
+  function markPage() {
+    if (!PAGE) return;
+    try { root.setAttribute('data-isha-page', PAGE); } catch (e) {}
+    try { if (document.body) document.body.setAttribute('data-isha-page', PAGE); } catch (e) {}
+  }
+  markPage();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', markPage);
+  }
+
+  win.IshaPerf = {
+    get tier() { return current; },
+    get low() { return current === 'low'; },
+    get mid() { return current !== 'high'; },
+    /* multiplier for JS-driven glows/shadows (inline styles cannot use tiers) */
+    get glowScale() { return current === 'high' ? 1 : (current === 'mid' ? .72 : .45); },
+    get dprCap() { return current === 'high' ? 2 : (current === 'mid' ? 1.75 : 1.25); },
+    set: function (t) { apply(t, 'manual'); },
+    downgrade: downgrade,
+    /* particle / layer budgets for canvas pages */
+    budget: function (n) {
+      n = num(n, 0);
+      return current === 'high' ? n : (current === 'mid' ? Math.round(n * .6) : Math.round(n * .35));
+    },
+    shadow: function (a, b) { return current === 'low' ? a : (a + ', ' + b); }
+  };
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#170510">
 <title>Isha AI Particle Orb — by Shù Vrô</title>
@@ -73,6 +236,442 @@ body.standalone .isha-brand{ backdrop-filter:blur(22px) saturate(175%); -webkit-
 body.standalone::after{ content:""; position:fixed; inset:14px; border-radius:30px; z-index:4; pointer-events:none;
   border:1px solid rgba(255,255,255,.16); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 60px rgba(255,45,141,.05); }
 @media (prefers-reduced-motion: reduce){ body.standalone::after{ box-shadow:none; } }
+</style>
+<style>
+/* Isha AI shared design system (v17) */
+/* ============================================================================
+   ISHA AI — SHARED DESIGN SYSTEM  (v17)
+   One palette, one spacing scale, one component language for every screen
+   (HUD, Settings, Help Center, Orb, Avatar Gallery) + an adaptive performance
+   layer so the same UI stays smooth on a Galaxy S8+ and on a flagship.
+   This block is injected LAST in <head>, so it normalises what came before it
+   instead of fighting it — every existing feature/class keeps working.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 1. tokens */
+:root {
+  /* brand palette — the only colours used anywhere in the app */
+  --isha-bg: #060103;
+  --isha-bg-2: #12040a;
+  --isha-bg-3: #1b0710;
+  --isha-surface: rgba(20, 7, 12, .78);
+  --isha-surface-solid: #14070c;
+  --isha-surface-2: rgba(30, 11, 18, .92);
+  --isha-line: rgba(255, 255, 255, .08);
+  --isha-line-2: rgba(255, 255, 255, .16);
+  --isha-core: #ff1744;
+  --isha-glow: #ff2a4b;
+  --isha-deep: #7a000d;
+  --isha-ember: #ff5252;
+  --isha-bright: #ff7582;
+  --isha-gold: #ffb300;
+  --isha-gold-2: #ffe082;
+  --isha-cream: #ffd27a;
+  --isha-pink: #ff5fa2;
+  --isha-rose: #ff2d8d;
+  --isha-violet: #a855f7;
+  --isha-violet-deep: #4c1d95;
+  --isha-violet-soft: #e9d5ff;
+  --isha-ok: #00e676;
+  --isha-warn: #ffb300;
+  --isha-danger: #ff1744;
+  --isha-text: #ffffff;
+  --isha-text-2: #e8ced4;
+  --isha-text-3: #b08a92;
+  --isha-text-4: #7d555e;
+
+  /* scale — spacing, radius, elevation, type */
+  --isha-s1: 4px;  --isha-s2: 8px;  --isha-s3: 12px;
+  --isha-s4: 16px; --isha-s5: 20px; --isha-s6: 24px; --isha-s7: 32px;
+  --isha-r-sm: 12px; --isha-r-md: 18px; --isha-r-lg: 24px; --isha-r-pill: 999px;
+  --isha-blur: 12px;
+  --isha-shadow-1: 0 2px 10px rgba(0, 0, 0, .35);
+  --isha-shadow-2: 0 12px 32px rgba(0, 0, 0, .5);
+  --isha-shadow-brand: 0 0 22px rgba(255, 23, 68, .35);
+  --isha-ring: 0 0 0 2px rgba(255, 23, 68, .55);
+  --isha-grad: linear-gradient(135deg, #ff1744 0%, #ff2d8d 52%, #a855f7 100%);
+  --isha-grad-gold: linear-gradient(135deg, #ffb300 0%, #ffd27a 100%);
+  --isha-grad-surface: linear-gradient(180deg, rgba(28, 10, 16, .92) 0%, rgba(12, 4, 8, .88) 100%);
+  --isha-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --isha-mono: "Roboto Mono", "SF Mono", "Droid Sans Mono", Consolas, monospace;
+  --isha-fs-xs: 11px; --isha-fs-sm: 12.5px; --isha-fs-md: 14px;
+  --isha-fs-lg: 16px; --isha-fs-xl: 20px; --isha-fs-2xl: 26px;
+}
+
+/* ------------------------------------------------------------- 2. base rules */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgba(255, 23, 68, .18);
+}
+
+body {
+  font-family: var(--isha-font);
+  color: var(--isha-text);
+  /* never let a screen scroll sideways on a narrow phone */
+  overflow-x: hidden;
+}
+
+/* one focus language everywhere */
+:focus-visible {
+  outline: 2px solid var(--isha-core);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+button, a, input, select, label, summary {
+  -webkit-tap-highlight-color: rgba(255, 23, 68, .18);
+}
+
+button {
+  font-family: inherit;
+}
+
+/* subtle, consistent scrollbar (Settings / Help are long pages) */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 23, 68, .35); border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+img { -webkit-user-drag: none; }
+
+/* ------------------------------------------------- 3. perf tiers (adaptive) */
+/* data-perf is set on <html> by isha-perf.js before first paint.
+   high = flagship, mid = e.g. Galaxy S8+, low = old / small-RAM phones.
+   Nothing is removed on a lower tier — only the expensive *effect* is. */
+
+/* 3a. glass blur: 24px -> 14 / 8 / 0 (the single biggest GPU cost in the HUD) */
+[data-perf="high"] .header-bar,
+[data-perf="high"] .control-dock,
+[data-perf="high"] .status-pill,
+[data-perf="high"] .support-panel,
+[data-perf="high"] .support-link,
+[data-perf="high"] .voice-lock-chip {
+  -webkit-backdrop-filter: blur(14px) saturate(155%) !important;
+  backdrop-filter: blur(14px) saturate(155%) !important;
+}
+
+[data-perf="mid"] .header-bar,
+[data-perf="mid"] .control-dock,
+[data-perf="mid"] .status-pill,
+[data-perf="mid"] .support-panel,
+[data-perf="mid"] .support-link,
+[data-perf="mid"] .voice-lock-chip,
+[data-perf="mid"] .orb-caption,
+[data-perf="mid"] .task-progress-chip,
+[data-perf="mid"] .social-activity-chip,
+[data-perf="mid"] .top-header,
+[data-perf="mid"] .settings-nav,
+[data-perf="mid"] .hc-card,
+[data-perf="mid"] .dev-card {
+  -webkit-backdrop-filter: blur(8px) saturate(135%) !important;
+  backdrop-filter: blur(8px) saturate(135%) !important;
+}
+
+[data-perf="low"] *,
+[data-perf="low"] *::before,
+[data-perf="low"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 3b. low tier: the glass panels get a solid surface so they still read as
+       panels (same colour family, just no live blur behind them) */
+[data-perf="low"] .header-bar,
+[data-perf="low"] .control-dock,
+[data-perf="low"] .status-pill,
+[data-perf="low"] .support-panel,
+[data-perf="low"] .support-link,
+[data-perf="low"] .voice-lock-chip,
+[data-perf="low"] .agent-chip,
+[data-perf="low"] .orb-caption,
+[data-perf="low"] .task-progress-chip,
+[data-perf="low"] .social-activity-chip,
+[data-perf="low"] .v7-card,
+[data-perf="low"] .v7-health-card,
+[data-perf="low"] .v7-memorybar,
+[data-perf="low"] .v7-premium,
+[data-perf="low"] .mode-pill,
+[data-perf="low"] .top-header,
+[data-perf="low"] .settings-nav,
+[data-perf="low"] .nav-chip,
+[data-perf="low"] .card,
+[data-perf="low"] .hc-card,
+[data-perf="low"] .dev-card,
+[data-perf="low"] .hero,
+[data-perf="low"] .faq {
+  background-image: var(--isha-grad-surface) !important;
+  background-color: var(--isha-surface-solid) !important;
+}
+
+[data-perf="low"] .support-backdrop {
+  background: rgba(3, 0, 2, .82) !important;
+}
+
+/* 3c. decorative full-screen blur blobs + holographic grid */
+[data-perf="mid"] body::before,
+[data-perf="mid"] body::after {
+  filter: blur(38px) !important;
+  opacity: .3 !important;
+}
+
+[data-perf="low"] body::before,
+[data-perf="low"] body::after,
+[data-perf="low"] .grid-bg {
+  display: none !important;
+}
+
+/* 3d. glow budget: big blurred box-shadows are fill-rate killers */
+[data-perf="mid"] .arc-plasma-bloom,
+[data-perf="mid"] .v7-hero {
+  filter: none !important;
+}
+
+[data-perf="low"] .arc-plasma-bloom {
+  display: none !important;
+}
+
+[data-perf="low"] #hud[data-state="listening"] .arc-fusion-core,
+[data-perf="low"] #hud[data-state="thinking"] .arc-fusion-core {
+  box-shadow: 0 0 34px rgba(255, 23, 68, .85) !important;
+  filter: none !important;
+}
+
+[data-perf="low"] .v7-hero,
+[data-perf="low"] .v7-card,
+[data-perf="low"] .v7-health-card,
+[data-perf="low"] .v7-memorybar,
+[data-perf="low"] .card,
+[data-perf="low"] .hc-card,
+[data-perf="low"] .dev-card {
+  box-shadow: var(--isha-shadow-1) !important;
+}
+
+/* 3e. motion: keep the reactor alive, drop the decorative loops */
+[data-perf="low"] .v13-aurora,
+[data-perf="low"] .grid-bg,
+[data-perf="low"] body::before,
+[data-perf="low"] body::after,
+[data-perf="low"] .credit-line,
+[data-perf="low"] .isha-hero-orb,
+[data-perf="low"] .v7-premium,
+[data-perf="low"] .status-dot {
+  animation: none !important;
+}
+
+[data-perf="low"] #hud[data-state="idle"] .arc-fusion-core {
+  animation-duration: 5.2s !important;
+}
+
+[data-perf="mid"] #hud[data-state="idle"] .arc-fusion-core {
+  animation-duration: 4.2s !important;
+}
+
+/* 3f. everything freezes while the screen is not visible (battery + CPU) */
+[data-paused="1"] *,
+[data-paused="1"] *::before,
+[data-paused="1"] *::after {
+  animation-play-state: paused !important;
+  transition-duration: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------- 4. one component language */
+/* cards / panels: same radius, border, elevation on every screen */
+.v7-card, .v7-health-card, .v7-memorybar, .card, .hc-card, .dev-card,
+.support-panel, .support-link, .faq, .companion-preset {
+  border-radius: var(--isha-r-md);
+}
+
+.v7-card, .v7-health-card, .v7-memorybar, .card, .hc-card, .dev-card {
+  border: 1px solid var(--isha-line);
+}
+
+/* section titles: identical weight/size/spacing everywhere */
+.section-title, .support-title, .sec-title, .header-title, .ttl,
+.v7-brand-name, .isha-hero-name {
+  letter-spacing: .01em;
+  font-family: var(--isha-font);
+}
+
+/* pill buttons share one geometry */
+.mode-pill, .nav-chip, .support-open-btn, .save-pill-btn, .card-action-btn,
+.action-text-btn, .pill-choice, .back-btn, .nav-back-btn, .ver-pill {
+  border-radius: var(--isha-r-pill);
+}
+
+/* every tappable control is at least a comfortable target */
+.dock-btn, .v7-card, .mode-pill, .nav-chip, .support-link, .hc-card,
+.card-action-btn, .save-pill-btn, .switch-row, .perm-item, .pill-choice {
+  min-height: 44px;
+}
+
+.hdr-btn { min-width: 40px; min-height: 40px; }
+
+/* ------------------------------------------------------- 5. fits any phone */
+/* 5a. short screens (Galaxy S8+, older 16:9 phones, split-screen):
+       the HUD must scroll instead of clipping content away */
+@media (max-height: 780px) {
+  [data-isha-page="hud"] { overflow-y: auto !important; overflow-x: hidden !important; }
+  [data-isha-page="hud"] #hud { height: auto !important; min-height: 100% !important; }
+  [data-isha-page="hud"] .v7-hero { height: min(30vh, 240px) !important; }
+  [data-isha-page="hud"] .orb-center-stage { flex: 0 0 auto !important; }
+  [data-isha-page="hud"] .reactor-housing { transform: scale(.9); }
+}
+
+@media (max-height: 620px) {
+  [data-isha-page="hud"] .v7-hero { height: min(26vh, 190px) !important; }
+  [data-isha-page="hud"] .v7-health { display: none !important; }
+  [data-isha-page="hud"] .v7-tagline { display: none !important; }
+  [data-isha-page="hud"] .reactor-housing { transform: scale(.78); }
+}
+
+/* 5b. very narrow phones (320-360dp): tighten, never overflow */
+@media (max-width: 360px) {
+  [data-isha-page="hud"] #hud { padding-left: 10px !important; padding-right: 10px !important; }
+  [data-isha-page="hud"] .v7-premium { display: none !important; }
+  [data-isha-page="hud"] .v7-brand-sub,
+  [data-isha-page="hud"] .v7-brand-by { font-size: 9px !important; }
+  [data-isha-page="hud"] .dock-label { font-size: 8px !important; letter-spacing: .04em !important; }
+  [data-isha-page="hud"] .v7-deck { gap: 8px !important; }
+  [data-isha-page="settings"] .container { padding-left: 12px !important; padding-right: 12px !important; }
+  [data-isha-page="settings"] .switch-title { font-size: 13px !important; }
+}
+
+/* 5c. landscape (car / desktop window): compact chrome, content still usable */
+@media (orientation: landscape) and (max-height: 520px) {
+  [data-isha-page="hud"] .v7-hero { height: min(52vh, 200px) !important; }
+  [data-isha-page="hud"] .v7-health,
+  [data-isha-page="hud"] .v7-tagline,
+  [data-isha-page="hud"] .v7-created { display: none !important; }
+  [data-isha-page="hud"] .header-bar { height: 44px !important; }
+}
+
+/* 5d. tablets / foldables / desktop preview: cap the line length, centre it */
+@media (min-width: 820px) {
+  [data-isha-page="settings"] .container { max-width: 760px !important; margin: 0 auto !important; }
+  [data-isha-page="help"] .wrap { max-width: 760px !important; margin: 0 auto !important; }
+  [data-isha-page="hud"] #hud { max-width: 900px !important; margin: 0 auto !important; }
+  [data-isha-page="hud"] .v7-deck { max-width: 720px !important; margin: 0 auto !important; }
+}
+
+/* 5e. notch / gesture bar: content never hides behind system insets */
+[data-isha-page="settings"] .container,
+[data-isha-page="help"] .wrap {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+[data-isha-page="settings"] .top-header,
+[data-isha-page="settings"] .settings-nav,
+[data-isha-page="help"] .topbar {
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+}
+
+/* ------------------------------------------------------ 6. tidy-up polish */
+/* one credit line, one row of footer chips — no stacked duplicates */
+[data-isha-page="hud"] .isha-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px auto 0;
+  flex-wrap: wrap;
+}
+
+[data-isha-page="hud"] .isha-footer-actions .support-open-btn {
+  margin: 0 !important;
+  flex: 0 1 auto;
+  padding: 9px 18px !important;
+  font-size: 11.5px !important;
+  letter-spacing: .06em;
+}
+
+[data-isha-page="hud"] .isha-credit {
+  margin: 8px auto calc(2px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--isha-text-3);
+  letter-spacing: .04em;
+}
+
+[data-isha-page="hud"] .isha-credit strong {
+  color: var(--isha-cream);
+  font-weight: 700;
+}
+
+[data-isha-page="hud"] .isha-credit .isha-credit-dot {
+  opacity: .55;
+  padding: 0 6px;
+}
+
+/* header: the two "?" buttons used to look identical — now each has its own
+   icon + label colour, so the header reads as one tidy row */
+[data-isha-page="hud"] .hdr-btn svg { width: 19px; height: 19px; }
+[data-isha-page="hud"] #hdr-support-btn { color: var(--isha-cream); }
+[data-isha-page="hud"] #btn-help-center { color: var(--isha-bright); }
+[data-isha-page="hud"] #hdr-settings-btn { color: var(--isha-text-2); }
+[data-isha-page="hud"] .header-actions { gap: 6px; }
+
+[data-isha-page="hud"] .v7-premium small {
+  font-size: 9.5px;
+  opacity: .8;
+  letter-spacing: .04em;
+}
+
+/* settings: section headers get one rhythm */
+[data-isha-page="settings"] .section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+[data-isha-page="settings"] .section { scroll-margin-top: 108px; }
+
+[data-isha-page="settings"] .switch-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+[data-isha-page="settings"] .switch-label-area { flex: 1 1 auto; min-width: 0; }
+
+[data-isha-page="settings"] .switch-subtitle,
+[data-isha-page="settings"] .field-hint {
+  overflow-wrap: anywhere;
+}
+
+/* help center: same cards, same spacing as everywhere else */
+[data-isha-page="help"] .hc-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+[data-isha-page="help"] .hc-txt { flex: 1 1 auto; min-width: 0; }
+
+/* HUD memory row: one clean full-width bar — the signature now lives in the
+   single footer credit line, so the row no longer repeats it */
+[data-isha-page="hud"] .v11-sig { display: none; }
+[data-isha-page="hud"] .v11-memoryrow .v7-memorybar { flex: 1 1 auto; width: auto; }
+
+/* mid tier: cheaper mask for the holographic grid (linear instead of radial) */
+[data-perf="mid"] .grid-bg {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 6%, #000 55%, transparent 96%);
+  mask-image: linear-gradient(to bottom, transparent 6%, #000 55%, transparent 96%);
+}
+
+/* the support sheet must cover the viewport even when the HUD scrolls */
+[data-isha-page="hud"] .support-sheet { position: fixed; }
 </style>
 </head>
 <body class="embedded">

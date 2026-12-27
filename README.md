@@ -167,3 +167,59 @@ Organization & branding sweep:
   the package name are invisible and unchanged).
 - Colors unified with the HUD (purple-pink gradient actions/titles).
 - Version 2.1.2 (code 212), single arm64 file only, regression 154/154.
+
+## v17 — Crash-proofing, Galaxy S8+ performance, one unified UI (version 2.2.0)
+
+"Isha keeps stopping" had six real root causes, all fixed natively
+(`apply_stability_perf_v17.py`, 24/24 patches, verified in the compiled dex):
+
+1. **No `onRenderProcessGone` anywhere.** When the WebView renderer is killed
+   (memory pressure — routine on a Galaxy S8+), the whole app process dies and,
+   because MainActivity is also a HOME launcher, the crash dialog loops.
+   New `util/WebViewGuard` + `WebViewGuardClient` smali: every one of the 6
+   WebView clients (HUD, Settings, Orb, Browser, Avatar gallery, Task overlay)
+   plus HelpActivity now survives a renderer death — the dead WebView is
+   destroyed and the screen recreates itself, rate-limited (max 3×/process).
+2. **HUD/Orb WebViews forced into a software/hardware layer with a fully
+   transparent background** (`setLayerType(2,null)` + `setBackgroundColor(0)`):
+   a ~17 MB offscreen surface at 1440×2960 ⇒ renderer OOM. Now
+   `LAYER_TYPE_NONE` + opaque `#060103`.
+3. **WhatsApp keep-alive service** declared `foregroundServiceType=""` yet
+   called the 2-arg `startForeground` ⇒ MissingForegroundServiceTypeException
+   on Android 14. Type is now `specialUse` and `onCreate` is fully guarded
+   (log + stopSelf instead of crash).
+4. **Conversation service** started foreground with microphone|mediaPlayback
+   while the manifest declared only mediaPlayback|mediaProjection ⇒ exception
+   path on every launch. Manifest now includes `microphone`.
+5. **`android:debuggable="true"`** kept ART de-optimized on every phone.
+   Removed; `largeHeap=true` added for Vosk/ONNX; `BuildConfig.DEBUG=false`
+   (release) with the real signing-cert SHA-256 pinned, so the integrity
+   verifier passes instead of showing the "app integrity" dialog / stopSelf
+   loop (`AppIdentityVerifier.isTrustedRelease` now returns true for this
+   build only).
+6. Trust gates audited: `SecurityManager.verify` is package-name only, the
+   clone dialog's `System.exit(1)` is unreachable for genuine installs.
+
+Performance & UI unification (`ui/apply_ui_v17.py` + `ui/isha-perf.js` +
+`ui/isha-design-system.css`, injected into HUD, Settings, Help Center, Orb):
+- **Adaptive quality tiers** (high/mid/low) chosen from cores/RAM/pixels/
+  WebView age *before first paint*, then re-checked against ~1 s of real
+  frame times and downgraded automatically. Tiers only trim decoration
+  (backdrop blur 14→8→0 px, glow budgets, blur blobs, grid mask) — never
+  features; animations freeze while the screen is hidden.
+- **One palette everywhere**: the HUD's violet surfaces join the shared
+  crimson/rose/gold family used by Settings; Help Center's purple/blue theme
+  recoloured to the same dark-crimson family; one design-token scale
+  (spacing/radius/elevation/type), one focus ring, 44 px touch targets.
+- **Fits every phone**: short screens (S8+, 16:9) scroll instead of clipping,
+  ≤360 dp tightens the header/deck, landscape + tablet layouts capped,
+  notch/gesture-bar safe-area padding on all screens.
+- Tidy-up: HUD footer merged into ONE credit row (version + tagline +
+  support/help pills), duplicate signature line removed, hero image encoded
+  at display size (1600×900, 386 KB → 150 KB, ~11 MB less decode memory).
+- Version strings everywhere → 2.2.0 (code 220).
+
+Signing note: no project key existed anywhere (repo/Drive/Dropbox), so v17
+creates a fresh `isha_signing_key.pem` (cert SHA-256 9991…D7F5, backed up in
+SIGNING-KEY-BACKUP.txt). **The old install must be uninstalled once** before
+installing v17 — Android refuses in-place updates across signing keys.
