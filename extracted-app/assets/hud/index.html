@@ -595,6 +595,7 @@
     border:1px solid rgba(255,210,122,.55); box-shadow:0 10px 28px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.28), 0 0 22px rgba(255,179,0,.25); }
   .voice-lock-chip svg{ width:13px; height:13px; fill:currentColor; flex:none; }
   .voice-lock-chip[hidden]{ display:none !important; }
+  .agent-chip{ top:54px; background:rgba(124,58,237,.22) !important; border-color:rgba(196,141,255,.55) !important; color:#e6ccff !important; }
   @media (max-width:380px){ .voice-lock-chip{ font-size:.50rem; letter-spacing:.14em; padding:7px 11px; } }
   @media (prefers-reduced-motion: reduce){ body::before,body::after{ animation:none !important; } }
 
@@ -737,6 +738,7 @@
       <div class="task-progress-track"><div class="task-progress-bar" id="task-progress-bar"></div></div>
     </div>
     <div class="voice-lock-chip" id="voice-lock-chip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></svg><span>শুধু অ্যাডমিনের ভয়েস — তোমার অপেক্ষায়</span></div>
+    <div class="voice-lock-chip agent-chip" id="agent-chip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg><span id="agent-chip-text">এজেন্ট মোড প্রস্তুত</span></div>
         <div class="v7-hero">
       <img class="v7-avatar" src="isha-avatar.jpg" alt="Isha — your personal AI companion">
       <div class="v7-greet">হ্যালো,<br>শুভ্রো। <span>♡</span></div>
@@ -1266,6 +1268,18 @@
       window.setOrbState('idle', 0);
     }
   };
+  var agentChip = document.getElementById('agent-chip');
+  var agentChipText = document.getElementById('agent-chip-text');
+  window.setAgentStatus = function(text) {
+    if (!agentChip) return;
+    if (text) {
+      if (agentChipText) agentChipText.textContent = text;
+      agentChip.hidden = false;
+    } else {
+      agentChip.hidden = true;
+    }
+  };
+  window.IshaAgent = { setStatus: window.setAgentStatus };
   window.setAdminVoiceVerified = function(v) {
     window.setVoiceLockState(voiceLockEnabledHud, !!v);
   };

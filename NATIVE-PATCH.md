@@ -374,6 +374,11 @@ UI-তে progress chip তৈরি আছে (`setTaskProgress`/`clearTaskProg
 13. Long commands (§6.4): বড় task ধাপে ধাপে শেষ, progress chip চলে, মাঝপথে kill হলেও resume, "stop"-এ থামে।
 14. ElevenLabs (§8): key সেট করলে TTS ElevenLabs দিয়ে যায় (fallback: system TTS); বাংলা উচ্চারণ ঠিক আছে।
 15. Smart Reply (§8): না বুঝে reply দেয় না; নিজের মেসেজে reply করে না; sensitive chat-এ owner-drop হয়।
+16. Creative Studio (§9.1–9.3): কোড ফাইল তৈরি + WebView preview; 1280×720 থাম্বনেইল; ভিডিওতে বাংলা সাবটাইটেল বার্ন হয়।
+17. Daily Content (§9.4): ঠিক সময়ে পোস্ট (token না থাকলে skip + owner-কে জানায়); একই পোস্ট দুবার হয় না (ledger)।
+18. Analytics (§9.5): ৬ ঘণ্টায় insights আপডেট; সপ্তাহে একবার title/thumb variant বদলায়, winner থেকে যায়।
+19. Agent 2030 (§9.6–9.10): multi-step task checkpoint সহ শেষ হয়; sensitive কাজে confirm; audit log-এ সব action;
+    সকালের briefing আসে; স্ক্যাম কল screening ধরে ফেলে।
 
 ---
 
@@ -417,3 +422,74 @@ HTML settings থেকে আসা keys (parser-এ যোগ করো):
 
 টেস্ট: (a) সাধারণ প্রশ্নে reply দেয় (b) “ok thanks”-এ reply দেয় না (c) নিজের মেসেজে reply করে না
 (d) OTP চ্যাটে চুপ থাকে + owner-কে জানায় (e) wait time শেষ হওয়ার আগে reply যায় না।
+
+---
+
+## §9 Creative Studio + Daily Content Engine + Agent Mode 2030 (Phase 10)
+
+Settings keys (সব default true, `dailyPostTime` default `"19:00"`, `contentNiche` default `""`):
+`autoCoding`, `imageDesignStudio`, `videoEditAssist`, `autoScriptWriter`,
+`dailyAutoPost`, `crossPlatformPost`, `autoTitleThumb`, `contentAnalyticsWatch`,
+`agentModeEnabled`, `proactiveAssistant`, `morningBriefing`, `liveTranslateMode`,
+`meetingNotesMode`, `callScreeningMode`।
+HUD hook: `window.setAgentStatus(text)` (null = chip লুকাও) — progress/status জানাতে ব্যবহার করো;
+বড় কাজে §6.4-এর `setTaskProgress`-ও চালাও।
+
+### 9.1 Coding workspace (`autoCoding`)
+- Workspace: `getExternalFilesDir()/isha-workspace`। Pipeline: plan → Gemini codegen → syntax check
+  (HTML/JS হলে WebView preview, JSON হলে parse) → ভুল থাকলে নিজে fix (max 3 loop) → snapshot
+  (timestamped folder, rollback সহ) → owner-কে দেখাও।
+
+### 9.2 Image studio (`imageDesignStudio`)
+- Gemini image model (generate/edit)। Templates: thumbnail 1280×720, post 1080×1080,
+  story/reel-cover 1080×1920, banner। Brand kit: HUD purple palette + ছোট watermark
+  “Isha AI BY Shuvro”। বাংলা headline ≤৬ শব্দ হলে তবেই ছবিতে বসাও (ভুল glyph এড়াতে)।
+  Output: workspace + MediaStore-এ সেভ।
+
+### 9.3 Video editing (`videoEditAssist`)
+- Media3 Transformer / FFmpeg-kit: trim/concat, বাংলা সাবটাইটেল burn-in (ASR: on-device Whisper
+  অথবা Gemini audio), প্রথম ২ সেকেন্ডে hook text, loudnorm, export 9:16 1080×1920 H.264।
+  Job queue + progress chip; ব্যর্থ হলে owner-কে জানাও, আসল ভিডিও মুছো না।
+
+### 9.4 Daily content engine (`dailyAutoPost`, `crossPlatformPost`, `autoScriptWriter`)
+- WorkManager periodic (প্রতিদিন `dailyPostTime`)। Room: `ContentPlan`, `Asset`, `PostRecord` (ledger)।
+- Pipeline: idea (Gemini + `contentNiche` + analytics winner topic) → script/caption/hashtag →
+  asset (§9.2/§9.3) → platform adapter → ledger-এ record (dedup: একই দিনে একই platform-এ একই hash দুবার নয়)।
+- Adapters (user token ছাড়া skip + owner-কে notification; token EncryptedSharedPreferences-এ):
+  Facebook Graph API (Page photos/videos), Telegram Bot API (channel sendPhoto/sendVideo),
+  TikTok Content Posting API, YouTube Data API v3 `videos.insert` (Shorts: ≤60s, vertical)।
+- §5/§8 safety এখানেও প্রযোজ্য: quiet mode / sensitive context হলে পোস্ট বন্ধ। প্রথম enable-এ
+  owner confirm dialog (“প্রতিদিন অটো পোস্ট চালু করব?”)।
+
+### 9.5 Analytics observe + auto title/thumb (`contentAnalyticsWatch`, `autoTitleThumb`)
+- প্রতি ৬ ঘণ্টায় insights টানো (FB insights, YouTube Analytics, Telegram post views) → `PerfMetric` টেবিল।
+- সপ্তাহে একবার: ২টি title variant + ২টি thumb variant বানাও, একবারে একটাই variable বদলাও,
+  winner-কে রেখে দাও (সরল bandit)। ফল বাংলা summary notification + HUD chip-এ।
+
+### 9.6 Agent Mode 2030 (`agentModeEnabled`) — observe → plan → act → verify
+- Observe: AccessibilityService নোড-ট্রি + screenshot vision (MediaProjection consent সহ)।
+- Plan: Gemini দিয়ে ≤১০০ ধাপের প্ল্যান, প্রতি ধাপ checkpoint (§6.4 long-task resume)।
+- Act: tap/swipe/type/scroll/back (virtual display API 31+ যেখানে OEM দেয়), cross-app হলে
+  সংশ্লিষ্ট অ্যাপ নিজে খোলে। Verify: আবার observe করে goal মিলেছে কি না দেখে।
+- Stop: “ইশা থামো” বললে/শেক করলে/একই state ৩ বার repeat হলে থামে। Payment/send/delete-এর আগে
+  §6 `confirmSensitiveActions` gate। সব action audit log-এ (Memory screen থেকে দেখা যায়) —
+  transparency আবশ্যক।
+
+### 9.7 Proactive + morning briefing (`proactiveAssistant`, `morningBriefing`)
+- ContextEngine: সময়, coarse location, charging, foreground app (UsageStats permission সহ)।
+  Rule + Gemini ranking দিয়ে context nudge (“Now Nudge” ধাঁচের)।
+- MorningBriefingWorker প্রতিদিন সকাল ~৭টায়: আবহাওয়া (Open-Meteo), বাংলাদেশি খবরের headline (RSS),
+  ক্যালেন্ডার, Smart Reply (§8) read-only unread digest → ElevenLabs দিয়ে বলো (§8.1) + HUD-এ text।
+
+### 9.8 Live translate (`liveTranslateMode`)
+- Streaming: VAD → ASR → অনুবাদ → ElevenLabs streaming TTS। Interpreter mode: split-screen,
+  দুই ভাষায় caption। কল mode: বেশিরভাগ OEM-এ call-audio API সীমিত — speaker caption মোডে degrade করো।
+
+### 9.9 Meeting notes (`meetingNotesMode`)
+- WAV recorder → speaker diarization → Gemini বাংলা সারসংক্ষেপ (Markdown) → Memory-তে সেভ +
+  shareable text। Recording শুরুতে HUD chip + সংক্ষিপ্ত beep (consent)।
+
+### 9.10 Call screening (`callScreeningMode`)
+- `CallScreeningService`: নম্বরের reputation (local DB) + on-device spam classifier।
+  অচেনা নম্বর → IVR-এ নাম জিজ্ঞেস, owner-কে card দেখাও (HUD `setAgentStatus`)।
+  Scam keyword/pattern মিললে decline। Banking/OTP-ধাঁচের নম্বর কখনো auto-answer নয়।

@@ -276,7 +276,7 @@ function setOrbTheme(name,custom){
   userCustom=custom||null;
   /* Signature personas (Isha pink / Virus red) lock their theme only after
      the native app explicitly selects them. The default Isha persona — and
-     the legacy "jarvis" persona — stay themeable, as before. */
+     the legacy default persona — stay themeable, as before. */
   if(personaExplicit&&personaName!=="jarvis") return;
   if(userCustom) applyTheme(null,userCustom);
   else applyTheme(userThemeName);
