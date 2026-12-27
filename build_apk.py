@@ -90,7 +90,7 @@ def load_or_create_key():
 # Custom zip writer with alignment for stored entries
 # --------------------------------------------------------------------------- #
 def deflate_raw(data: bytes) -> bytes:
-    co = zlib.compressobj(6, zlib.DEFLATED, -15)
+    co = zlib.compressobj(9, zlib.DEFLATED, -15)
     return co.compress(data) + co.flush()
 
 
