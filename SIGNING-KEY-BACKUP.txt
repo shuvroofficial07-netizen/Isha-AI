@@ -15,3 +15,12 @@ Key হারালে:
 
 Rebuild (এই key দিয়েই আবার sign হবে):
   python3 build_apk.py
+
+--- v17 (2026-12-27) ---
+নতুন key তৈরি হয়েছে (আগের কোনো key repo/Drive/Dropbox কোথাও পাওয়া যায়নি):
+  • cert SHA-256: 9991024008772A6F7B245A0A13A4608ACAEB0C6D9EBCF14E80AFBDAAADBCD7F5
+  • cert SHA1:    CF23A7903B6A1A1A... (keytool: CF:23:A7:90:3B:6A:1A:47:B2:EF:F2:4F:0B:8D:2E:81:24:32:A9:34)
+  • BuildConfig-এ এই fingerprint pin করা আছে (release integrity check pass করে)
+  • Drive backup: folder "Isha AI Signing Key (PRIVATE BACKUP)"
+    (isha_signing_key.pem + isha_signing_cert.pem) — folder টা private রাখো
+  • এই key ছাড়া v2.2.0+ update করা যাবে না; key বদলালে আবার uninstall লাগবে
