@@ -695,6 +695,24 @@
   .range-val{ display:inline-block; width:44px; text-align:right; font-weight:800; color:#d8b4fe; vertical-align:middle; }
   .pro-subhead{ margin-top:22px; font-weight:800; font-size:.94rem; color:#e9d5ff; }
 </style>
+
+<style>
+  /* ===== V16: organized nav + unified premium colors (matches HUD) ===== */
+  .settings-nav{ position:sticky; top:0; z-index:30; display:flex; gap:8px; overflow-x:auto;
+    padding:12px 2px; margin:0 -2px 6px; background:linear-gradient(180deg, rgba(21,8,38,.96), rgba(21,8,38,.82));
+    backdrop-filter:blur(12px); scrollbar-width:none; }
+  .settings-nav::-webkit-scrollbar{ display:none; }
+  .nav-chip{ flex:0 0 auto; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#e9d5ff;
+    border-radius:999px; padding:9px 15px; font-size:.8rem; font-weight:700; cursor:pointer; white-space:nowrap;
+    transition:transform .2s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, background .25s ease; }
+  .nav-chip:active{ transform:scale(.95); background:linear-gradient(120deg,#8b5cf6,#db2777); color:#fff;
+    box-shadow:0 6px 18px rgba(168,85,247,.5); border-color:transparent; }
+  .save-pill-btn{ background:linear-gradient(120deg,#8b5cf6,#db2777) !important; color:#fff !important;
+    border:none !important; box-shadow:0 8px 22px rgba(168,85,247,.4); border-radius:999px;
+    transition:transform .2s cubic-bezier(.22,1,.36,1), box-shadow .25s ease; }
+  .save-pill-btn:active{ transform:scale(.97); }
+  .section-title{ color:#f0abfc; }
+</style>
 </head>
 <body>
 
@@ -718,6 +736,17 @@
     </div>
   </div>
 
+
+  <div class="settings-nav" id="settings-nav" aria-label="Settings quick navigation">
+    <button type="button" class="nav-chip" data-nav="ElevenLabs">🎙️ Voice</button>
+    <button type="button" class="nav-chip" data-nav="Agent Modes">🤖 Agent</button>
+    <button type="button" class="nav-chip" data-nav="Companion">💜 Care</button>
+    <button type="button" class="nav-chip" data-nav="Autopilot">🚀 Social</button>
+    <button type="button" class="nav-chip" data-nav="Smart Reply">🧠 Smart Reply</button>
+    <button type="button" class="nav-chip" data-nav="Power System">⚡ Power</button>
+    <button type="button" class="nav-chip" data-nav="Privacy Policy">🔒 Privacy</button>
+    <button type="button" class="nav-chip" data-nav="Support Center">🆘 Support</button>
+  </div>
 
   <!-- 1. AI Connection & Model -->
   <div class="section">
@@ -1710,6 +1739,43 @@
     </div>
   </div>
 
+  <!-- 9g. Privacy Policy (V16) -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <div class="section-title">প্রাইভেসি পলিসি · Privacy Policy</div>
+    </div>
+    <div class="card">
+      <div class="support-intro">তোমার privacy সম্পূর্ণ তোমার হাতে। Isha AI BY Shù Vrô তোমার কোনো personal তথ্য কোনো server-এ পাঠায় না — সব settings, ElevenLabs API key আর তোমার preference শুধু তোমার ফোনের ভিতরেই থাকে। Privacy নিয়ে কোনো প্রশ্ন থাকলে সরাসরি developer-এর সাথে কথা বলো:</div>
+      <div class="support-links">
+      <a class="support-link telegram" data-support-url href="https://t.me/Shuvrojr07" target="_blank" rel="noopener noreferrer" aria-label="Telegram Support Center, at Shuvrojr07">
+        <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></span>
+        <span class="support-txt"><strong>Telegram Support Center</strong><small>@Shuvrojr07</small></span>
+        <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="support-link facebook" data-support-url href="https://www.facebook.com/shuvromridha77" target="_blank" rel="noopener noreferrer" aria-label="Facebook Support Center, shuvromridha77">
+        <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.8c0-.9.3-1.6 1.6-1.6h1.6V3.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.6H8.1V13h2.7v8h2.7z"/></svg></span>
+        <span class="support-txt"><strong>Facebook Support Center</strong><small>facebook.com/shuvromridha77</small></span>
+        <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="support-link tiktok" data-support-url href="https://www.tiktok.com/@shuvromridha07" target="_blank" rel="noopener noreferrer" aria-label="TikTok Support Center, at shuvromridha07">
+        <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V4h-6z"/></svg></span>
+        <span class="support-txt"><strong>TikTok</strong><small>@shuvromridha07</small></span>
+        <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="support-link whatsapp" data-support-url href="https://wa.me/8801915551436" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Support Center, +8801915551436">
+        <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>
+        <span class="support-txt"><strong>WhatsApp Support Center</strong><small>+880 1915-551436</small></span>
+        <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      </div>
+      <div class="field-hint" style="margin-top:12px;">Privacy বা support-এর যেকোনো বিষয়ে উপরের যেকোনো channel-এ message করো — developer Shuvro নিজেই উত্তর দেবে।</div>
+      <div class="support-foot">Isha AI BY Shù Vrô • Privacy Protected</div>
+    </div>
+  </div>
+
   <!-- 10. Support Center -->
   <div class="section">
     <div class="section-header">
@@ -1742,7 +1808,7 @@
         <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
       </a>
       </div>
-      <div class="support-foot">Isha AI BY Shù Vrô • Version 2.1.1</div>
+      <div class="support-foot">Isha AI BY Shù Vrô • Version 2.1.2</div>
     </div>
   </div>
 
@@ -2279,6 +2345,27 @@
       .catch(function(e){ say('ভয়েস তৈরি হয়নি (' + (e && e.message ? e.message : 'network') + ') — API Key / Voice ID ঠিক আছে কিনা দেখো।'); });
   });
 } catch (e) { /* v14 settings helpers are best-effort */ } })();
+</script>
+
+<script>
+/* ===== V16: quick-nav smooth scroll to sections ===== */
+(function(){ try {
+  document.querySelectorAll('.nav-chip').forEach(function(ch){
+    ch.addEventListener('click', function(){
+      try {
+        var key = ch.getAttribute('data-nav');
+        var titles = document.querySelectorAll('.section-title');
+        for (var i = 0; i < titles.length; i++) {
+          if (titles[i].textContent.indexOf(key) !== -1) {
+            var sec = titles[i].closest ? titles[i].closest('.section') : null;
+            if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            break;
+          }
+        }
+      } catch (e) { /* nav scroll is best-effort */ }
+    });
+  });
+} catch (e) { /* settings nav is best-effort */ } })();
 </script>
 </body>
 </html>

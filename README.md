@@ -136,3 +136,34 @@ Delivery simplified per user request: **only the single arm64 APK**
 (~97 MB) is published now — the full-APK split parts, JOIN instructions
 and full checksum were removed from Drive (trashed, recoverable).
 Version 2.1.1 (code 211); regression 154/154.
+
+## v16 — Settings takeover, Privacy Policy, organized UI (version 2.1.2)
+
+Big finding: the real Settings screen was the native `SettingsFragment`
+(`activity_settings.xml` → FragmentContainerView). `settings.html` was
+never loaded by any code — same trap as the pre-v12 home screen, which
+is why the settings looked messy/old no matter how often it was edited.
+
+Fix (`apply_settings_takeover_v16.py`):
+- `SettingsFragment.onCreateView` now builds a WebView loading
+  `file:///android_asset/settings/settings.html`, mirroring the v12 home
+  takeover; `onViewCreated`/`onResume`/`onHiddenChanged` neutralized
+  (their native wiring expected the old binding views).
+- New native bridge `JarvisSettingsBridge` (saveSettings → prefs
+  `isha_settings`, openUrl, onBackClicked, viewMemories → MemoryActivity,
+  pasteApiKey → clipboard into the page, clearMemories,
+  requestPermission for mic/notification/contacts/battery/accessibility/
+  settings, requestAllPermissions) + WebViewClient that injects
+  `initSettings(saved)` and real `updatePermissions(...)` on page finish.
+
+Organization & branding sweep:
+- New **Privacy Policy** section in Settings holding the developer's own
+  contacts (Telegram @Shuvrojr07, Facebook, TikTok @shuvromridha07,
+  WhatsApp +8801915551436) as the only support channels.
+- Sticky quick-nav chips (Voice / Agent / Care / Social / Smart Reply /
+  Power / Privacy / Support) smooth-scroll to each section.
+- Full sweep: every social URL in assets + resources is the developer's;
+  no old-developer channels/support remain (internal identifiers like
+  the package name are invisible and unchanged).
+- Colors unified with the HUD (purple-pink gradient actions/titles).
+- Version 2.1.2 (code 212), single arm64 file only, regression 154/154.
