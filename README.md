@@ -115,3 +115,24 @@ v12 APK, plus HUD/settings HTML):
 - Version 2.1.0 (code 210). Regression 154/154. Native engines for actual
   posting/thumbnail rendering/auto-reply execution remain specified in
   `NATIVE-PATCH.md` §§8–10 (need the user's platform tokens).
+
+## v15 — White screen fix (version 2.1.1)
+
+Bug: the app opened to a stuck white screen. Cause was in
+`fragment_home.xml` (v12 takeover): the HUD WebView sits inside
+`ScrollView#homeScroll` whose direct LinearLayout child was
+`layout_height="wrap_content"`. A ScrollView measures a wrap_content
+child with unspecified height, so the match_parent chain collapsed and
+the WebView ended up ~0px tall — with every other home element hidden,
+only the root `?themeBg` showed.
+
+Fix (`apply_white_screen_fix_v15.py`, layout params only, binding-safe):
+`homeScroll` gets `android:fillViewport="true"`, its LinearLayout child
+becomes `fill_parent`, and the WebView background is the HUD dark
+`#FF150826` (no white flash while loading). Verified in the compiled
+layout (fillViewport present, WebView -1/-1).
+
+Delivery simplified per user request: **only the single arm64 APK**
+(~97 MB) is published now — the full-APK split parts, JOIN instructions
+and full checksum were removed from Drive (trashed, recoverable).
+Version 2.1.1 (code 211); regression 154/154.
