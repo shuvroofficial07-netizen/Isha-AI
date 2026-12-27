@@ -713,6 +713,38 @@
   .v7-created strong{ color:#fbbf24; font-weight:800; }
   .v7-tagline{ margin-top:7px; text-align:center; font-family:var(--font-mono); font-size:.62rem; letter-spacing:.3em; text-transform:uppercase; color:#f9a8d4; }
 </style>
+
+<style>
+  /* ===== V13 PREMIUM ANIMATION SYSTEM (Isha AI by Shù Vrô) ===== */
+  @keyframes v13Aurora{ 0%{ transform:translate3d(-6%,-4%,0) scale(1);} 50%{ transform:translate3d(5%,6%,0) scale(1.15);} 100%{ transform:translate3d(-6%,-4%,0) scale(1);} }
+  @keyframes v13FadeUp{ from{ opacity:0; transform:translateY(18px);} to{ opacity:1; transform:translateY(0);} }
+  @keyframes v13GlowPulse{ 0%,100%{ filter:drop-shadow(0 0 6px rgba(190,120,255,.45));} 50%{ filter:drop-shadow(0 0 22px rgba(190,120,255,.9));} }
+  @keyframes v13SheetIn{ from{ opacity:0; transform:translateY(48px) scale(.97);} to{ opacity:1; transform:translateY(0) scale(1);} }
+  @keyframes v13Shimmer{ 0%{ background-position:-200% 50%;} 100%{ background-position:200% 50%;} }
+  body::before{ content:""; position:fixed; inset:-20%; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(38% 30% at 18% 12%, rgba(124,58,237,.28), transparent 70%),
+      radial-gradient(34% 28% at 84% 22%, rgba(236,72,153,.20), transparent 70%),
+      radial-gradient(42% 34% at 50% 88%, rgba(59,130,246,.18), transparent 70%);
+    animation:v13Aurora 16s ease-in-out infinite; }
+  #hud > *:not(.support-sheet){ position:relative; z-index:1; }
+  header{ animation:v13FadeUp .7s cubic-bezier(.22,1,.36,1) both; }
+  main.orb-center-stage{ animation:v13FadeUp .8s .12s cubic-bezier(.22,1,.36,1) both; }
+  footer{ animation:v13FadeUp .8s .24s cubic-bezier(.22,1,.36,1) both; }
+  #reactor-assembly{ animation:v13GlowPulse 3.2s ease-in-out infinite; }
+  #hud[data-state="thinking"] #reactor-assembly{ animation:v13GlowPulse 1.1s ease-in-out infinite; }
+  #hud[data-state="listening"] #reactor-assembly{ animation:v13GlowPulse .7s ease-in-out infinite; }
+  .support-panel{ animation:v13SheetIn .45s cubic-bezier(.22,1,.36,1) both; }
+  .support-link{ transition:transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease; }
+  .support-link:hover{ transform:translateY(-3px) scale(1.015); box-shadow:0 10px 26px rgba(0,0,0,.35); }
+  .support-link.whatsapp .support-ico{ background:linear-gradient(145deg,#25D366,#128C7E); }
+  .support-link.whatsapp .support-ico svg path{ fill:#fff; }
+  .hdr-btn{ transition:transform .2s ease, box-shadow .2s ease, background .2s ease; }
+  .hdr-btn:hover{ transform:translateY(-2px) scale(1.06); box-shadow:0 6px 18px rgba(168,85,247,.45); }
+  .credit-line{ background:linear-gradient(90deg,#e9d5ff,#f0abfc,#93c5fd,#e9d5ff); background-size:200% auto;
+    -webkit-background-clip:text; background-clip:text; color:transparent; animation:v13Shimmer 6s linear infinite; }
+  @media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
+</style>
 </head>
 <body>
 <div class="grid-bg"></div>
@@ -728,9 +760,10 @@
         <span class="v7-brand-by">— by Shù Vrô —</span>
       </div>
     </div>
-    <div class="v7-premium">💎 Premium Edition<small>v2.0 • Always With You 💜</small></div>
+    <div class="v7-premium">💎 Premium Edition<small>v2.0.0 • New Generation 💜</small></div>
     <div class="header-actions">
       <div id="live-clock" style="display: none;"></div>
+      <button type="button" class="hdr-btn" id="btn-help-center" title="Help Center" aria-label="Open Help Center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg></button>
       <button class="hdr-btn" id="hdr-support-btn" type="button" title="Support Center" aria-label="Open support center" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2v2zm2.1-7.4c-.6.5-1.1.9-1.1 1.9h-2c0-1.6.4-2.3 1.4-3.2.6-.5 1-.9 1-1.7 0-.8-.5-1.4-1.5-1.4-1.1 0-1.9.8-2 2H8.9c.1-2.2 1.8-3.7 4-3.7 2.1 0 3.6 1.4 3.6 3.2 0 1.4-.7 2.2-1.4 2.9z"/></svg>
       </button>
       <button type="button" class="hdr-btn" id="hdr-settings-btn" title="Settings">
@@ -882,6 +915,7 @@
     <div class="v7-tagline">Dream • Create • Innovate</div>
     <div class="credit-line">Isha AI BY Shù Vrô</div>
     <button type="button" id="btn-support-open" class="support-open-btn" aria-label="Open support center">Support Center</button>
+    <button type="button" id="btn-help-center-footer" class="support-open-btn" aria-label="Open Help Center">Help Center</button>
   </footer>
 
   <!-- Isha AI Support Center sheet -->
@@ -891,7 +925,7 @@
       <div class="support-head">
         <div>
           <div class="support-kicker">Isha AI by Shù Vrô</div>
-          <div class="support-title" id="support-title">Support Center</div>
+          <div class="support-title" id="support-title">Help Center</div>
           <div class="support-sub">Need a hand? Reach Shù Vrô on any platform below.</div>
         </div>
         <button class="support-close" id="support-close-btn" type="button" aria-label="Close support center">&times;</button>
@@ -910,6 +944,11 @@
       <a class="support-link tiktok" data-support-url href="https://www.tiktok.com/@shuvromridha07" target="_blank" rel="noopener noreferrer" aria-label="TikTok, at shuvromridha07">
         <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V4h-6z"/></svg></span>
         <span class="support-txt"><strong>TikTok</strong><small>@shuvromridha07</small></span>
+        <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="support-link whatsapp" data-support-url href="https://wa.me/8801915551436" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Support Center, +8801915551436">
+        <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>
+        <span class="support-txt"><strong>WhatsApp Support Center</strong><small>+880 1915-551436</small></span>
         <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
       </a>
       </div>
@@ -1390,6 +1429,56 @@
   }
   syncCards();
   setInterval(syncCards, 700);
+})();
+</script>
+
+<script>
+/* ===== V13: native JarvisOrb shim + Help Center navigation + external links ===== */
+(function(){
+  'use strict';
+  var lastState = 'idle';
+  function applyState(s, lvl){
+    if (typeof window.setOrbState === 'function') {
+      try { window.setOrbState(s, lvl); } catch (e) { /* native state is best-effort */ }
+    }
+  }
+  /* The native app drives the orb through window.JarvisOrb.*; the HUD renders
+     state through window.setOrbState. This shim connects the two so listening /
+     thinking / speaking visuals now follow the real voice engine. */
+  window.JarvisOrb = {
+    setState: function(state, audioLevel){
+      if (state) lastState = String(state).toLowerCase();
+      applyState(lastState, audioLevel);
+    },
+    setPersona: function(name){ window.__ishaPersona = name || null; },
+    setTheme: function(key, hex){
+      if (key) document.documentElement.setAttribute('data-isha-theme', String(key));
+      if (hex && /^#[0-9a-fA-F]{6}$/.test(hex)) {
+        document.documentElement.style.setProperty('--accent', hex);
+      }
+    },
+    setBackground: function(bg){ window.__ishaBackground = bg || null; },
+    setExternalAudio: function(a, b, c){
+      var lvl = (typeof a === 'number' && isFinite(a)) ? a : 0;
+      applyState(lastState, lvl);
+    }
+  };
+  function openHelp(){
+    var b = window.JarvisBridge;
+    if (b && typeof b.onHelpClicked === 'function') { b.onHelpClicked(); return; }
+    var sheet = document.getElementById('support-sheet');
+    if (sheet) sheet.hidden = false;
+  }
+  ['btn-help-center', 'btn-help-center-footer'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', openHelp);
+  });
+  document.querySelectorAll('a[data-support-url]').forEach(function(a){
+    a.addEventListener('click', function(ev){
+      var b = window.JarvisBridge;
+      if (b && typeof b.openUrl === 'function') { ev.preventDefault(); b.openUrl(a.href); }
+    });
+  });
 })();
 </script>
 </body>

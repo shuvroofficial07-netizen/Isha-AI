@@ -66,3 +66,27 @@ v12 (`apply_home_takeover.py`, apktool 2.9.3 smali/layout rebuild):
 
 Result: the mockup HUD is now the actual Home screen; everything else
 (settings, memory, chat, voice, SOS, Power) is unchanged and reachable.
+
+## v13 — Help Center, premium animations, version 2.0.0
+
+Code-level changes (`apply_help_center_v13.py` on an apktool decode of the
+v12 APK, plus HUD/settings HTML):
+
+- **Help Center is now a real native screen**: new
+  `com.jarvis.assistant.ui.help.HelpActivity` (manifest-registered) hosting
+  `hud/help.html` — premium page with Telegram `@Shuvrojr07`, Facebook,
+  TikTok `@shuvromridha07` and WhatsApp `+8801915551436` support cards, each
+  opening the proper app/browser via the new `HelpBridge.openUrl()`.
+- **New bridge calls**: `JarvisBridge.onHelpClicked()` and
+  `JarvisBridge.openUrl(url)` added to the app's own `OrbHelper` bridge +
+  `OrbListener`; the HUD's Help buttons and support links now use them
+  (support links previously loaded inside the WebView).
+- **Native orb state actually drives the HUD**: `window.JarvisOrb` shim maps
+  `setState/setExternalAudio` (listening/thinking/speaking + level) onto the
+  HUD's `setOrbState`, `setTheme/setPersona/setBackground` stored/applied.
+- **Total animation overhaul**: aurora backdrop, staggered entrances,
+  state-reactive reactor glow, spring sheet, shimmer credit line (HUD);
+  staggered fade-ups (settings); `prefers-reduced-motion` respected.
+- **Version 2.0.0** (versionCode 200), developer credit "Shuvro" on the
+  Help Center and existing HUD/settings attribution.
+- Regression suites: 154/154 (support expectations extended with WhatsApp).

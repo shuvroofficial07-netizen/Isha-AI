@@ -663,6 +663,20 @@
     border:1px solid rgba(255,95,162,.30); padding:11px 13px; border-radius:14px; }
   .power-examples b{ color:#ffb3c9; font-weight:800; }
 </style>
+
+<style>
+  /* ===== V13 animations + WhatsApp (Isha AI by Shù Vrô) ===== */
+  @keyframes ishaFadeUp{ from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:translateY(0);} }
+  .support-link{ animation:ishaFadeUp .5s cubic-bezier(.22,1,.36,1) both; transition:transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease; }
+  .support-links .support-link:nth-child(2){ animation-delay:.07s; }
+  .support-links .support-link:nth-child(3){ animation-delay:.14s; }
+  .support-links .support-link:nth-child(4){ animation-delay:.21s; }
+  .support-link:hover{ transform:translateY(-2px); }
+  .support-link.whatsapp .support-ico{ background:linear-gradient(145deg,#25D366,#128C7E); }
+  .support-link.whatsapp .support-ico svg path{ fill:#fff; }
+  .creator-card{ animation:ishaFadeUp .6s .1s cubic-bezier(.22,1,.36,1) both; }
+  @media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
+</style>
 </head>
 <body>
 
@@ -1519,8 +1533,13 @@
         <span class="support-txt"><strong>TikTok</strong><small>@shuvromridha07</small></span>
         <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
       </a>
+      <a class="support-link whatsapp" data-support-url href="https://wa.me/8801915551436" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Support Center, +8801915551436">
+        <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>
+        <span class="support-txt"><strong>WhatsApp Support Center</strong><small>+880 1915-551436</small></span>
+        <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
       </div>
-      <div class="support-foot">Isha AI BY Shù Vrô</div>
+      <div class="support-foot">Isha AI BY Shù Vrô • Version 2.0.0</div>
     </div>
   </div>
 
@@ -1939,6 +1958,21 @@
   selectVoice("Puck");
   selectPersonality("Assistant Mode");
   updateVoiceLockUI();
+</script>
+
+<script>
+/* V13: route support links to the phone browser/app when a native bridge offers openUrl */
+(function(){ try {
+  var names = ['JarvisBridge', 'IshaBridge', 'Android', 'SettingsBridge'];
+  document.querySelectorAll('a[data-support-url]').forEach(function(a){
+    a.addEventListener('click', function(ev){
+      for (var i = 0; i < names.length; i++) {
+        var b = window[names[i]];
+        if (b && typeof b.openUrl === 'function') { ev.preventDefault(); b.openUrl(a.href); return; }
+      }
+    });
+  });
+} catch (e) { /* settings links keep their default behavior as fallback */ } })();
 </script>
 </body>
 </html>

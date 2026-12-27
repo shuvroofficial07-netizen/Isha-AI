@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Help Center — Isha AI by Shù Vrô</title>
+<style>
+  @font-face{ font-family:'IshaScript'; src:url('fonts/dancing-script-700.woff2') format('woff2'); font-weight:700; font-display:swap; }
+  @font-face{ font-family:'IshaSignature'; src:url('fonts/great-vibes-400.woff2') format('woff2'); font-weight:400; font-display:swap; }
+  :root{
+    --tg:#229ED9; --fb:#1877F2; --wa:#25D366; --wa2:#128C7E;
+    --ink:#f5efff; --muted:#b9a8d9; --glass:rgba(255,255,255,.07); --line:rgba(255,255,255,.14);
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ min-height:100%; }
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(60% 40% at 15% 0%, rgba(124,58,237,.45), transparent 70%),
+      radial-gradient(55% 38% at 90% 12%, rgba(236,72,153,.30), transparent 70%),
+      radial-gradient(70% 45% at 50% 105%, rgba(59,130,246,.28), transparent 70%),
+      linear-gradient(180deg,#150826 0%, #1d0b38 55%, #12061f 100%);
+    padding:18px 16px 34px; overflow-x:hidden;
+  }
+  body::before, body::after{
+    content:""; position:fixed; border-radius:50%; filter:blur(50px); pointer-events:none; z-index:0; opacity:.55;
+  }
+  body::before{ width:300px; height:300px; background:#7c3aed; top:-90px; left:-70px; animation:hcDrift 11s ease-in-out infinite; }
+  body::after{ width:260px; height:260px; background:#db2777; bottom:-80px; right:-60px; animation:hcDrift 13s ease-in-out infinite reverse; }
+  @keyframes hcDrift{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(34px,26px) scale(1.12);} }
+  @keyframes hcFadeUp{ from{ opacity:0; transform:translateY(20px);} to{ opacity:1; transform:translateY(0);} }
+  .wrap{ position:relative; z-index:1; max-width:520px; margin:0 auto; }
+
+  .topbar{ display:flex; align-items:center; gap:12px; animation:hcFadeUp .55s cubic-bezier(.22,1,.36,1) both; }
+  .back-btn{
+    width:44px; height:44px; flex:0 0 44px; border-radius:50%; border:1px solid var(--line);
+    background:var(--glass); color:var(--ink); font-size:20px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; backdrop-filter:blur(8px);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .back-btn:active{ transform:scale(.92); }
+  .topbar .ttl{ font-size:1.28rem; font-weight:800; letter-spacing:.4px; }
+  .ver-pill{
+    margin-left:auto; font-size:.72rem; font-weight:700; padding:6px 12px; border-radius:999px;
+    background:linear-gradient(120deg,#7c3aed,#db2777); box-shadow:0 4px 16px rgba(219,39,119,.45);
+  }
+
+  .hero{ text-align:center; padding:26px 10px 8px; animation:hcFadeUp .6s .08s cubic-bezier(.22,1,.36,1) both; }
+  .hero .logo{ font-family:'IshaScript',cursive; font-size:3.1rem; line-height:1.05;
+    background:linear-gradient(92deg,#e9d5ff,#f0abfc 45%,#93c5fd); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero .sub{ margin-top:4px; font-size:.95rem; font-weight:700; letter-spacing:2.2px; text-transform:uppercase; color:#d8b4fe; }
+  .hero .bn{ margin-top:8px; font-size:.86rem; color:var(--muted); }
+
+  .dev-card{
+    margin-top:20px; border-radius:20px; padding:16px 18px; background:var(--glass);
+    border:1px solid var(--line); backdrop-filter:blur(10px); text-align:center;
+    animation:hcFadeUp .6s .16s cubic-bezier(.22,1,.36,1) both;
+  }
+  .dev-card .d1{ font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  .dev-card .d2{ margin-top:4px; font-size:1.15rem; font-weight:800; }
+  .dev-card .sig{ font-family:'IshaSignature',cursive; font-size:1.7rem; margin-top:2px;
+    background:linear-gradient(92deg,#f0abfc,#93c5fd); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  .sec-title{ margin:26px 4px 12px; font-size:.8rem; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:#d8b4fe;
+    animation:hcFadeUp .55s .22s cubic-bezier(.22,1,.36,1) both; }
+
+  .hc-card{
+    display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--ink);
+    background:var(--glass); border:1px solid var(--line); border-radius:20px; padding:15px 16px; margin-bottom:12px;
+    backdrop-filter:blur(10px); transition:transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease;
+    animation:hcFadeUp .55s cubic-bezier(.22,1,.36,1) both;
+  }
+  .hc-card:nth-of-type(1){ animation-delay:.26s; } .hc-card:nth-of-type(2){ animation-delay:.33s; }
+  .hc-card:nth-of-type(3){ animation-delay:.40s; } .hc-card:nth-of-type(4){ animation-delay:.47s; }
+  .hc-card:active{ transform:scale(.98); }
+  .hc-ico{ width:50px; height:50px; flex:0 0 50px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 18px rgba(0,0,0,.35); }
+  .hc-ico svg{ width:26px; height:26px; fill:#fff; }
+  .hc-card.telegram .hc-ico{ background:linear-gradient(145deg,#37aee2,#1e96c8); }
+  .hc-card.facebook .hc-ico{ background:linear-gradient(145deg,#1877F2,#0d5bd7); }
+  .hc-card.tiktok   .hc-ico{ background:linear-gradient(145deg,#161823,#000); }
+  .hc-card.whatsapp .hc-ico{ background:linear-gradient(145deg,var(--wa),var(--wa2)); }
+  .hc-txt{ flex:1; min-width:0; }
+  .hc-txt strong{ display:block; font-size:1rem; }
+  .hc-txt small{ display:block; margin-top:2px; font-size:.82rem; color:var(--muted); }
+  .hc-arrow{ width:22px; height:22px; flex:0 0 22px; opacity:.75; }
+  .hc-arrow svg{ width:100%; height:100%; }
+
+  .faq{ border-radius:20px; padding:6px 18px; background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(10px);
+    animation:hcFadeUp .55s .52s cubic-bezier(.22,1,.36,1) both; }
+  .faq details{ padding:13px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+  .faq details:last-child{ border-bottom:none; }
+  .faq summary{ cursor:pointer; font-weight:700; font-size:.95rem; list-style:none; }
+  .faq summary::-webkit-details-marker{ display:none; }
+  .faq p{ margin-top:6px; font-size:.86rem; line-height:1.55; color:var(--muted); }
+
+  .foot{ text-align:center; margin-top:26px; font-size:.8rem; color:var(--muted); line-height:1.7;
+    animation:hcFadeUp .55s .58s cubic-bezier(.22,1,.36,1) both; }
+  .foot .brand{ font-weight:800; color:#e9d5ff; letter-spacing:1px; }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button type="button" class="back-btn" id="hc-back" aria-label="Back">&#8592;</button>
+    <div class="ttl">Help Center</div>
+    <div class="ver-pill">v2.0.0</div>
+  </div>
+
+  <div class="hero">
+    <div class="logo">Isha AI</div>
+    <div class="sub">Help &amp; Support Center</div>
+    <div class="bn">আপনার AI সহকারী ইশা — সবসময় আপনার পাশে 💜</div>
+  </div>
+
+  <div class="dev-card">
+    <div class="d1">Created &amp; Developed by</div>
+    <div class="d2">Shuvro</div>
+    <div class="sig">by Shù Vrô 🦋</div>
+  </div>
+
+  <div class="sec-title">Support Center — Talk to Shuvro</div>
+
+  <a class="hc-card telegram" data-support-url href="https://t.me/Shuvrojr07" target="_blank" rel="noopener noreferrer" aria-label="Telegram Support Center, at Shuvrojr07">
+    <span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></span>
+    <span class="hc-txt"><strong>Telegram Support Center</strong><small>@Shuvrojr07</small></span>
+    <span class="hc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+  </a>
+
+  <a class="hc-card facebook" data-support-url href="https://www.facebook.com/shuvromridha77" target="_blank" rel="noopener noreferrer" aria-label="Facebook Support Center, shuvromridha77">
+    <span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.8c0-.9.3-1.6 1.6-1.6h1.6V3.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.6H8.1V13h2.7v8h2.7z"/></svg></span>
+    <span class="hc-txt"><strong>Facebook Support Center</strong><small>facebook.com/shuvromridha77</small></span>
+    <span class="hc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+  </a>
+
+  <a class="hc-card tiktok" data-support-url href="https://www.tiktok.com/@shuvromridha07" target="_blank" rel="noopener noreferrer" aria-label="TikTok Support Center, at shuvromridha07">
+    <span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V4h-6z"/></svg></span>
+    <span class="hc-txt"><strong>TikTok</strong><small>@shuvromridha07</small></span>
+    <span class="hc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+  </a>
+
+  <a class="hc-card whatsapp" data-support-url href="https://wa.me/8801915551436" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Support Center, +8801915551436">
+    <span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>
+    <span class="hc-txt"><strong>WhatsApp Support Center</strong><small>+880 1915-551436</small></span>
+    <span class="hc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+  </a>
+
+  <div class="sec-title">Quick Help · দ্রুত সাহায্য</div>
+  <div class="faq">
+    <details>
+      <summary>Voice / mic is not working?</summary>
+      <p>Open Settings → Permissions and allow Microphone. Then tap the mic or orb on the home screen and speak. ভয়েস কাজ না করলে Settings থেকে Microphone permission দিন।</p>
+    </details>
+    <details>
+      <summary>How do I change Isha's voice?</summary>
+      <p>Open Settings → Voice and pick a voice, or enable the ElevenLabs natural voice option with your API key. Settings → Voice থেকে পছন্দের ভয়েস বাছাই করুন।</p>
+    </details>
+    <details>
+      <summary>The app feels slow or stuck</summary>
+      <p>Close and reopen Isha. If it keeps happening, message the support center above — the developer replies personally. সমস্যা থাকলে উপরের যেকোনো সাপোর্ট অপশনে মেসেজ করুন।</p>
+    </details>
+  </div>
+
+  <div class="foot">
+    <div class="brand">Isha AI BY Shù Vrô</div>
+    Premium Edition v2.0.0 • সাপোর্ট টিম সাধারণত দ্রুত উত্তর দেয় 💜
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  function bridge(){ return (typeof window !== 'undefined' && window.HelpBridge) || null; }
+  var back = document.getElementById('hc-back');
+  if (back) back.addEventListener('click', function(){
+    var b = bridge();
+    if (b && typeof b.close === 'function') { b.close(); return; }
+    if (window.history && window.history.length > 1) window.history.back();
+  });
+  document.querySelectorAll('a[data-support-url]').forEach(function(a){
+    a.addEventListener('click', function(ev){
+      var b = bridge();
+      if (b && typeof b.openUrl === 'function') { ev.preventDefault(); b.openUrl(a.href); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
