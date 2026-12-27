@@ -1,0 +1,17 @@
+⚠️  ISHA AI — SIGNING KEY BACKUP (IMPORTANT!)
+
+Files:
+  • isha_signing_key.pem   ← PRIVATE KEY (no password). This is the ONLY copy.
+  • isha_signing_cert.pem  ← public certificate (same identity, safe to share)
+
+ইনস্টল করা IshaAI.apk update করতে হলে এই same key দিয়েই sign করতে হবে।
+Key হারালে:
+  • পুরনো install update করা যাবে না
+  • নতুন key দিয়ে APK বানালে আগেরটা uninstall করে আবার install করতে হবে
+    (সব settings/data মুছে যাবে)
+
+👉 এখনই দুইটা ফাইল download করে নিজের phone/PC-তে আলাদা জায়গায়
+   (Google Drive / pendrive) backup রাখো। Git-এ commit করা হয়নি (ইচ্ছাকৃত)।
+
+Rebuild (এই key দিয়েই আবার sign হবে):
+  python3 build_apk.py

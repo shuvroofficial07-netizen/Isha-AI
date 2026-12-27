@@ -1,1 +1,47 @@
 # Isha-AI
+
+রুটের `.zip` / `.7z` আর্কাইভগুলো হলো একটা Android অ্যাপ (`com.jarvis.assistant`,
+JARVIS voice assistant) এর কম্পাইল করা APK-র টুকরো। সেগুলো এক্সট্র্যাক্ট করে
+`extracted-app/` ফোল্ডারে একটি পূর্ণ APK-কাঠামোতে সাজানো হয়েছে।
+
+- কোন আর্কাইভ থেকে কোন ফাইল এসেছে, কী কী এডিট করা যায় — সব বিবরণ: **[INVENTORY.md](INVENTORY.md)**
+- আবার এক্সট্র্যাক্ট করতে: `pip install --break-system-packages py7zr` এরপর
+  `python3 extract_and_organize.py --clean`
+
+> ⚠️ এটা সোর্স কোড প্রোজেক্ট না — কম্পাইল করা APK। HTML asset গুলো
+> (`extracted-app/assets/**/*.html`) সরাসরি এডিট করা যায়; dex/res/manifest
+> বদলাতে হলে আগে decompile করতে হবে। বিস্তারিত INVENTORY.md-এ।
+
+## Isha AI আপডেট (ফাইনাল UI)
+
+অ্যাপের নাম এখন **Isha** — সব UI-তে **"Isha AI BY Shù Vrô"** ব্র্যান্ডিং, premium
+redesign, Support Center (Telegram `@Shuvrojr07`, Facebook `shuvromridha77`,
+TikTok `@shuvromridha07`) আর HTML/JS বাগ ফিক্স করা হয়েছে।
+
+- বিস্তারিত: **[FINAL-OUTPUT.md](FINAL-OUTPUT.md)**
+- ফাইনাল প্যাকেজ: **`IshaAI-Final-UI.zip`** (আপডেট করা `assets/` + three.min.js)
+- লাইভ প্রিভিউ: এই সেশনের preview সার্ভারে `/hud/index.html`, `/orb.html`,
+  `/settings/settings.html` দেখা যাবে।
+
+### V4 — Power System: Always Alive, Notification Announcer, Full Automation
+নতুন **Power System** সেকশন: ফোনের ভেতরে ২৪×৭ জীবিত থাকা, boot-এ auto-start,
+battery auto-kill রোধ, full Android automation + Screen Vision toggle,
+লম্বা command ধাপে ধাপে করার progress chip, আর মেসেজ/নোটিফিকেশন এলে
+Isha-র ডেকে বলার announcer system। Native আর্কিটেকচার: NATIVE-PATCH.md §6।
+
+### V3 — Bug-fix sweep + Social Media Autopilot + Clean Build
+সব HTML/JS বাগ অডিট করে ফিক্স করা হয়েছে (মোট ১০৯টা runtime টেস্ট পাস)। Settings-এ
+**Social Media Autopilot** (২৪/৭ comment/message watch, আগের চ্যাট পড়ে reply,
+quiet mode = "Isha, stay silent") যোগ হয়েছে — native আর্কিটেকচার NATIVE-PATCH.md §5-এ।
+ক্লিন বিল্ড: `python3 build_clean_package.py` (audit fail হলে zip তৈরি হয় না;
+ভেতরে MANIFEST.json-এ প্রতি ফাইলের SHA-256, রুটে SHA256SUMS.txt)।
+
+### V2 — Admin Voice Lock + Companion + Liquid Glass
+Settings-এ **Admin Voice Lock** সেটআপ (শুধু admin-এর ভয়েসেই চলবে, অন্যের ভয়েস ignore),
+admin না বললে conversation শুরু না হওয়া, emotional companion preset, stable-connection
+mode, আর সব স্ক্রিনে **Liquid Glass** UI। Native enforcement-এর রেডি Kotlin কোড:
+**[NATIVE-PATCH.md](NATIVE-PATCH.md)** (rebuild-এর সময় বসাতে হবে — বিস্তারিত FINAL-OUTPUT.md-এ)।
+
+### V5 — Installable APK (Phase 6)
+`python3 build_apk.py` → **`IshaAI.apk`** (~168 MB, signed v1+v2, aligned), patched UI সহ
+সরাসরি phone-এ install করা যাবে। Signing key backup: **`SIGNING-KEY-BACKUP.txt`** (অবশ্যই পড়ো)।

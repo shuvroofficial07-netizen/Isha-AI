@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<meta name="theme-color" content="#070103">
+<title>Isha AI Settings — by Shù Vrô</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #070103;
+    --card-bg: #120407;
+    --card-border: rgba(255, 23, 68, 0.22);
+    --card-border-focus: #ff1744;
+    --red-core: #ff1744;
+    --red-glow: rgba(255, 23, 68, 0.4);
+    --red-dim: rgba(255, 23, 68, 0.12);
+    --red-ember: #ff5252;
+    --gold: #ffb300;
+    --green: #00e676;
+    --text-primary: #ffffff;
+    --text-secondary: #c4a1a7;
+    --text-muted: #b08a92;
+    --line: rgba(255, 255, 255, 0.07);
+  }
+
+  /* Universal reset with forced standard sans-serif to prevent phone theme cursive corruption */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    background-color: var(--bg-void);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 0%, #1e0308 0%, #0d0104 40%, #070103 100%);
+    background-attachment: fixed;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Sticky Header */
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px 16px;
+    background: rgba(13, 2, 5, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .nav-back-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--red-dim);
+    border: 1px solid var(--card-border);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform 0.15s, background-color 0.15s;
+  }
+  .nav-back-btn:active {
+    transform: scale(0.92);
+    background: rgba(255, 23, 68, 0.25);
+  }
+  .nav-back-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--text-primary);
+  }
+
+  .header-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--text-primary);
+    text-transform: uppercase;
+  }
+
+  .save-pill-btn {
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    background: linear-gradient(135deg, #ff1744 0%, #d50000 100%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 2px 12px var(--red-glow);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .save-pill-btn:active {
+    transform: scale(0.92);
+    box-shadow: 0 0 18px var(--red-core);
+  }
+
+  /* Container */
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Section Styling */
+  .section {
+    margin-bottom: 20px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-left: 2px;
+  }
+
+  .section-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--red-dim);
+    border: 1px solid var(--card-border);
+  }
+  .section-icon svg {
+    width: 16px;
+    height: 16px;
+    stroke: var(--red-core);
+  }
+
+  .section-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .field-hint {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* Inputs */
+  .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  .text-input {
+    width: 100%;
+    height: 46px;
+    padding: 10px 42px 10px 14px;
+    border-radius: 12px;
+    background: rgba(7, 1, 3, 0.85);
+    border: 1px solid rgba(255, 23, 68, 0.3);
+    color: var(--text-primary);
+    font-size: 0.90rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .text-input:focus {
+    border-color: var(--red-core);
+    box-shadow: 0 0 10px rgba(255, 23, 68, 0.35);
+  }
+  .text-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .input-icon-btn {
+    position: absolute;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .input-icon-btn:active {
+    color: var(--red-core);
+  }
+  .input-icon-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .paste-link-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+
+  .action-text-btn {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--red-ember);
+    background: none;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    padding: 2px 4px;
+  }
+  .action-text-btn:active {
+    color: #ffffff;
+  }
+
+  /* Select dropdown */
+  .select-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: rgba(7, 1, 3, 0.85);
+    border: 1px solid rgba(255, 23, 68, 0.3);
+    color: var(--text-primary);
+    font-size: 0.90rem;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+  }
+  .select-input:focus {
+    border-color: var(--red-core);
+  }
+  .select-input option {
+    background: #140306;
+    color: #ffffff;
+  }
+
+  /* Pills & Chips */
+  .pills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .pill-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: rgba(255, 23, 68, 0.05);
+    border: 1px solid var(--card-border);
+    color: var(--text-secondary);
+    font-size: 0.80rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .pill-choice:active {
+    transform: scale(0.94);
+  }
+  .pill-choice.selected {
+    background: linear-gradient(135deg, rgba(255, 23, 68, 0.35) 0%, rgba(213, 0, 0, 0.2) 100%);
+    border-color: var(--red-core);
+    color: #ffffff;
+    font-weight: 800;
+    box-shadow: 0 0 12px rgba(255, 23, 68, 0.4);
+  }
+
+  /* Switch row */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .switch-label-area {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .switch-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .switch-subtitle {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+
+  /* Toggle Switch */
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 28px;
+    cursor: pointer;
+    transition: 0.25s;
+  }
+  .slider::before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    transition: 0.25s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+  input:checked + .slider {
+    background-color: var(--red-core);
+    border-color: var(--red-core);
+    box-shadow: 0 0 12px rgba(255, 23, 68, 0.6);
+  }
+  input:checked + .slider::before {
+    transform: translateX(20px);
+    background-color: #ffffff;
+  }
+
+  /* Buttons */
+  .card-action-btn {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: center;
+    border: 1px solid var(--card-border);
+    cursor: pointer;
+    transition: transform 0.15s, background-color 0.15s;
+    margin-top: 12px;
+  }
+  .card-action-btn:active {
+    transform: scale(0.96);
+  }
+  .card-action-btn.primary {
+    background: linear-gradient(135deg, rgba(255, 23, 68, 0.25) 0%, rgba(180, 0, 20, 0.15) 100%);
+    border-color: var(--red-core);
+    color: #ffffff;
+    box-shadow: 0 2px 10px rgba(255, 23, 68, 0.25);
+  }
+  .card-action-btn.secondary {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+  }
+  .card-action-btn.danger {
+    background: rgba(255, 23, 68, 0.08);
+    border-color: rgba(255, 23, 68, 0.4);
+    color: var(--red-ember);
+  }
+
+  /* Permission Items */
+  .perm-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .perm-item:last-child {
+    border-bottom: none;
+    padding-bottom: 4px;
+  }
+  .perm-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .perm-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .perm-desc {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .perm-badge {
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    border: 1px solid transparent;
+    flex-shrink: 0;
+    transition: transform 0.12s;
+  }
+  .perm-badge:active {
+    transform: scale(0.94);
+  }
+  .perm-badge.granted {
+    background: rgba(0, 230, 118, 0.12);
+    border-color: rgba(0, 230, 118, 0.35);
+    color: var(--green);
+    cursor: default;
+  }
+  .perm-badge.missing {
+    background: rgba(255, 23, 68, 0.15);
+    border-color: var(--red-core);
+    color: #ff8a9e;
+  }
+
+  /* Creator Tag */
+  .creator-card {
+    text-align: center;
+    padding: 18px 14px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255, 23, 68, 0.08) 0%, rgba(10, 2, 4, 0.7) 100%);
+    border: 1px solid var(--card-border);
+  }
+  .creator-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .creator-name {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #ffffff;
+    margin: 4px 0 2px 0;
+    letter-spacing: 0.04em;
+  }
+  .creator-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+  .yt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #ff0000;
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow: 0 2px 10px rgba(255, 0, 0, 0.4);
+  }
+
+  /* Toast notification */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(25, 4, 9, 0.95);
+    color: #ffffff;
+    border: 1px solid var(--red-core);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    z-index: 1000;
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  /* ===== ISHA AI PREMIUM OVERRIDES (by Shù Vrô) ===== */
+  :root{ --isha-pink:#ff5fa2; --isha-rose:#ff2d8d; --isha-gold:#ffd27a; }
+  body{ background:radial-gradient(circle at 50% 0%, #2b0412 0%, #140208 45%, #070103 100%); background-attachment:scroll; }
+  .top-header{ background:rgba(16,2,6,.92); box-shadow:inset 0 -1px 0 rgba(255,95,162,.35), 0 8px 28px rgba(0,0,0,.5); }
+  .header-title{ background:linear-gradient(90deg,#fff,#ffb3c9 65%,#ffd27a); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:.14em; }
+  .save-pill-btn{ background:linear-gradient(135deg,#ff1744 0%,#ff2d8d 58%,#ff5fa2 100%); box-shadow:0 4px 16px rgba(255,45,141,.45); }
+  .card{ background:linear-gradient(180deg, rgba(255,95,162,.07) 0%, rgba(18,4,7,.96) 42%); border-radius:20px; border-color:rgba(255,95,162,.26); box-shadow:0 10px 28px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06); }
+  .section-icon{ background:linear-gradient(135deg, rgba(255,23,68,.38), rgba(255,95,162,.18)); border-color:rgba(255,95,162,.45); border-radius:10px; }
+  .section-icon svg{ stroke:#ff9ec4; }
+  .section-title{ letter-spacing:.10em; }
+  .text-input,.select-input{ font-size:16px; border-radius:14px; }
+  .text-input:focus,.select-input:focus{ border-color:#ff2d8d; box-shadow:0 0 0 3px rgba(255,45,141,.20), 0 0 14px rgba(255,23,68,.30); }
+  .pill-choice.selected{ background:linear-gradient(135deg, rgba(255,23,68,.55) 0%, rgba(255,45,141,.38) 100%); border-color:#ff5fa2; box-shadow:0 0 14px rgba(255,45,141,.45); }
+  input:checked + .slider{ background:linear-gradient(135deg,#ff1744,#ff2d8d); border-color:#ff5fa2; }
+  .card-action-btn.primary{ background:linear-gradient(135deg, rgba(255,23,68,.38) 0%, rgba(255,45,141,.22) 100%); border-color:#ff5fa2; box-shadow:0 4px 16px rgba(255,45,141,.30); }
+  .nav-back-btn:active,.save-pill-btn:active,.card-action-btn:active{ transform:scale(.96); }
+  button:focus-visible,.pill-choice:focus-visible,.perm-badge:focus-visible,.support-link:focus-visible{ outline:2px solid var(--isha-gold); outline-offset:2px; }
+  /* Hero brand card */
+  .isha-hero{ display:flex; align-items:center; gap:15px; padding:17px 16px; margin-bottom:20px; border-radius:22px; background:linear-gradient(135deg, rgba(255,23,68,.20) 0%, rgba(255,45,141,.10) 48%, rgba(255,179,0,.10) 100%); border:1px solid rgba(255,95,162,.40); box-shadow:0 12px 32px rgba(0,0,0,.55), 0 0 26px rgba(255,45,141,.16), inset 0 1px 0 rgba(255,255,255,.10); }
+  .isha-hero-orb{ flex:none; width:56px; height:56px; border-radius:50%; position:relative; background:radial-gradient(circle at 42% 42%, #fff 0%, #ff8fb8 34%, #ff2d8d 66%, #7a0030 100%); box-shadow:0 0 22px rgba(255,45,141,.75), 0 0 44px rgba(255,23,68,.40); animation:ishaHeroPulse 2.8s ease-in-out infinite; }
+  .isha-hero-orb::after{ content:""; position:absolute; inset:-6px; border-radius:50%; border:1.5px dashed rgba(255,210,122,.65); }
+  @keyframes ishaHeroPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.07); } }
+  .isha-hero-text{ min-width:0; }
+  .isha-hero-name{ font-size:1.42rem; font-weight:900; letter-spacing:.14em; line-height:1.05; background:linear-gradient(90deg,#ffffff 5%,#ffb3c9 55%,#ffd27a 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .isha-hero-by{ font-size:.66rem; font-weight:800; letter-spacing:.34em; color:var(--isha-gold); margin-top:4px; }
+  .isha-hero-sub{ font-size:.80rem; color:var(--text-secondary); margin-top:5px; line-height:1.45; }
+  /* Support center */
+  .support-intro{ font-size:.82rem; color:var(--text-secondary); line-height:1.5; margin-bottom:12px; }
+  .support-links{ display:flex; flex-direction:column; gap:10px; }
+  .support-link{ display:flex; align-items:center; gap:13px; padding:12px 14px; border-radius:17px; text-decoration:none; color:#fff; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.10); transition:transform .15s, border-color .2s, background .2s; }
+  .support-link:active{ transform:scale(.98); }
+  .support-ico{ flex:none; width:46px; height:46px; border-radius:15px; display:flex; align-items:center; justify-content:center; color:#fff; box-shadow:0 6px 18px rgba(0,0,0,.45); }
+  .support-ico svg{ width:23px; height:23px; fill:currentColor; }
+  .support-link.telegram .support-ico{ background:linear-gradient(135deg,#37aee2,#1e96c8); }
+  .support-link.facebook .support-ico{ background:linear-gradient(135deg,#1877f2,#0d5bd7); }
+  .support-link.tiktok .support-ico{ background:linear-gradient(135deg,#23252d,#000); border:1px solid rgba(255,255,255,.16); }
+  .support-txt{ min-width:0; }
+  .support-txt strong{ display:block; font-size:.92rem; font-weight:800; }
+  .support-txt small{ display:block; font-size:.76rem; color:var(--text-secondary); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .support-arrow{ margin-left:auto; flex:none; width:20px; height:20px; color:var(--isha-gold); }
+  .support-arrow svg{ width:100%; height:100%; }
+  .support-foot{ text-align:center; margin-top:13px; font-size:.62rem; font-weight:800; letter-spacing:.28em; text-transform:uppercase; color:rgba(255,210,122,.75); }
+  /* Premium creator card */
+  .creator-card{ background:linear-gradient(180deg, rgba(255,45,141,.14) 0%, rgba(12,2,5,.96) 55%); border-color:rgba(255,179,0,.34); border-radius:22px; box-shadow:0 12px 32px rgba(0,0,0,.55), 0 0 26px rgba(255,45,141,.14); }
+  .creator-name{ font-size:1.38rem; letter-spacing:.08em; background:linear-gradient(90deg,#ffffff 20%,#ffb3c9 60%,#ffd27a 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .creator-badge{ display:inline-flex; align-items:center; gap:6px; margin-top:11px; padding:7px 16px; border-radius:20px; background:linear-gradient(135deg,#ff1744,#ff2d8d 60%,#ff5fa2); color:#fff; font-size:.72rem; font-weight:900; letter-spacing:.14em; text-transform:uppercase; box-shadow:0 4px 16px rgba(255,45,141,.45); border:1px solid rgba(255,210,122,.5); }
+  #toast{ white-space:normal; max-width:92vw; text-align:center; border-radius:14px; line-height:1.4; }
+  @media (prefers-reduced-motion: reduce){ .isha-hero-orb{ animation:none; } *{ transition-duration:.01ms !important; } }
+
+  /* ===== V2: LIQUID GLASS + ADMIN VOICE LOCK (Isha AI by Shù Vrô) ===== */
+  body{ position:relative; }
+  .container{ position:relative; z-index:1; }
+  .card,.isha-hero,.creator-card,.support-link,.top-header{
+    backdrop-filter:blur(20px) saturate(160%);
+    -webkit-backdrop-filter:blur(20px) saturate(160%);
+  }
+  .card{
+    background:linear-gradient(135deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.035) 42%, rgba(255,45,141,.10) 100%);
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:22px;
+    box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.05), 0 0 26px rgba(255,45,141,.10);
+  }
+  .top-header{ background:linear-gradient(180deg, rgba(28,4,13,.82), rgba(12,2,6,.78)); }
+  .isha-hero{
+    background:linear-gradient(135deg, rgba(255,255,255,.16) 0%, rgba(255,45,141,.16) 45%, rgba(255,179,0,.13) 100%);
+    border:1px solid rgba(255,255,255,.24);
+    box-shadow:0 20px 48px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.30), 0 0 34px rgba(255,45,141,.18);
+    overflow:hidden; position:relative;
+  }
+  .isha-hero::after{ content:""; position:absolute; top:0; bottom:0; width:42%; left:-55%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.16), transparent);
+    transform:skewX(-18deg); animation:ishaSheen 5.5s ease-in-out infinite; pointer-events:none; }
+  @keyframes ishaSheen{ 0%,55%{ left:-55%; } 85%,100%{ left:125%; } }
+  .text-input,.select-input{ background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border-color:rgba(255,255,255,.16); }
+  .pill-choice{ background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border-color:rgba(255,255,255,.14); }
+  /* Admin voice lock */
+  .voice-lock-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .voice-lock-status{ flex:none; margin-top:2px; padding:6px 12px; border-radius:999px; font-size:.62rem; font-weight:900; letter-spacing:.14em; text-transform:uppercase; border:1px solid; white-space:nowrap; }
+  .voice-lock-status.pending{ color:#ffb3c9; background:rgba(255,23,68,.12); border-color:rgba(255,23,68,.45); box-shadow:0 0 14px rgba(255,23,68,.22), inset 0 1px 0 rgba(255,255,255,.18); }
+  .voice-lock-status.active{ color:#0d2b18; background:linear-gradient(135deg,#3dff8e,#00c853); border-color:rgba(255,255,255,.4); box-shadow:0 0 16px rgba(0,230,118,.45), inset 0 1px 0 rgba(255,255,255,.5); }
+  .setup-steps{ list-style:none; counter-reset:step; margin:16px 0 4px; padding:0; display:flex; flex-direction:column; gap:10px; }
+  .setup-steps li{ counter-increment:step; display:flex; gap:12px; align-items:flex-start; padding:11px 13px; border-radius:15px;
+    background:linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.025)); border:1px solid rgba(255,255,255,.12); }
+  .setup-steps li::before{ content:counter(step); flex:none; width:27px; height:27px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:.82rem; font-weight:900; color:#fff;
+    background:linear-gradient(135deg,#ff1744,#ff2d8d); box-shadow:0 4px 12px rgba(255,45,141,.5), inset 0 1px 0 rgba(255,255,255,.4); }
+  .setup-steps strong{ display:block; font-size:.88rem; font-weight:800; color:#fff; }
+  .setup-steps span{ display:block; font-size:.76rem; color:var(--text-secondary); line-height:1.45; margin-top:2px; }
+  .companion-preset{ margin-top:16px; padding:15px 14px; border-radius:18px;
+    background:linear-gradient(135deg, rgba(255,45,141,.22) 0%, rgba(255,23,68,.10) 55%, rgba(255,179,0,.12) 100%);
+    border:1px solid rgba(255,95,162,.45); box-shadow:inset 0 1px 0 rgba(255,255,255,.20), 0 10px 26px rgba(255,45,141,.16); }
+  .companion-preset-title{ font-size:1.02rem; font-weight:900; letter-spacing:.03em;
+    background:linear-gradient(90deg,#fff,#ffb3c9 60%,#ffd27a); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .companion-preset p{ margin:6px 0 0; font-size:.80rem; line-height:1.55; color:#f3d3de; }
+  .v2-divider{ margin-top:15px; padding-top:15px; border-top:1px solid var(--line); }
+  .creator-card{ backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%); }
+  @media (prefers-reduced-motion: reduce){ .isha-hero::after,.isha-hero-orb{ animation:none !important; } }
+
+  /* ===== V3: bug-fix sweep + Social Autopilot (Isha AI by Shù Vrô) ===== */
+  .toggle-switch input:focus-visible + .slider{ outline:2px solid var(--isha-gold); outline-offset:3px; }
+  .social-platforms{ margin-top:15px; padding-top:6px; border-top:1px solid var(--line); display:flex; flex-direction:column; }
+  .social-platform{ display:flex; align-items:center; gap:11px; padding:9px 2px; font-size:.88rem; font-weight:800; color:#fff; border-bottom:1px solid rgba(255,255,255,.05); }
+  .social-platform:last-child{ border-bottom:none; }
+  .social-platform .dot{ width:10px; height:10px; border-radius:50%; flex:none; box-shadow:inset 0 1px 2px rgba(255,255,255,.5), 0 2px 8px rgba(0,0,0,.4); }
+  .social-platform .dot.whatsapp{ background:linear-gradient(135deg,#3dff8e,#1fa855); }
+  .social-platform .dot.facebook{ background:linear-gradient(135deg,#4da3ff,#1877f2); }
+  .social-platform .dot.telegram{ background:linear-gradient(135deg,#54c8f5,#229ed9); }
+  .social-platform .dot.tiktok{ background:linear-gradient(135deg,#ff2d55,#111); border:1px solid rgba(255,255,255,.25); }
+  .social-platform small{ margin-left:auto; color:var(--text-secondary); font-size:.72rem; font-weight:700; text-align:right; letter-spacing:.02em; }
+  .social-note{ margin-top:12px; font-size:.75rem; line-height:1.55; color:var(--text-secondary);
+    background:linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,45,141,.06));
+    border:1px solid rgba(255,255,255,.10); padding:11px 13px; border-radius:14px; }
+
+  /* ===== V4: Power System (Isha AI by Shù Vrô) ===== */
+  .cap-row{ display:flex; align-items:center; gap:11px; padding:9px 2px; font-size:.88rem; font-weight:800; color:#fff; border-bottom:1px solid rgba(255,255,255,.05); }
+  .cap-row:last-child{ border-bottom:none; }
+  .cap-row .dot{ width:10px; height:10px; border-radius:50%; flex:none; box-shadow:inset 0 1px 2px rgba(255,255,255,.5), 0 2px 8px rgba(0,0,0,.4); }
+  .cap-row .dot.apps{ background:linear-gradient(135deg,#4da3ff,#7b5cff); }
+  .cap-row .dot.screen{ background:linear-gradient(135deg,#54c8f5,#229ed9); }
+  .cap-row .dot.tap{ background:linear-gradient(135deg,#ffd27a,#ff8a3d); }
+  .cap-row .dot.web{ background:linear-gradient(135deg,#ff8fb8,#ff2d8d); }
+  .cap-row .dot.term{ background:linear-gradient(135deg,#9be15d,#1fa855); }
+  .cap-row .dot.call{ background:linear-gradient(135deg,#c39bff,#8b5cf6); }
+  .cap-row small{ margin-left:auto; color:var(--text-secondary); font-size:.72rem; font-weight:700; text-align:right; }
+  .power-examples{ margin-top:12px; font-size:.76rem; line-height:1.65; color:var(--text-secondary);
+    background:linear-gradient(135deg, rgba(255,45,141,.10), rgba(255,179,0,.07));
+    border:1px solid rgba(255,95,162,.30); padding:11px 13px; border-radius:14px; }
+  .power-examples b{ color:#ffb3c9; font-weight:800; }
+</style>
+</head>
+<body>
+
+<!-- Sticky Header -->
+<header class="top-header">
+  <button type="button" class="nav-back-btn" onclick="goBack()" title="Back">
+    <svg fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <div class="header-title">Settings</div>
+  <button type="button" class="save-pill-btn" onclick="saveAll()">SAVE</button>
+</header>
+
+<div class="container">
+  <!-- Isha AI brand hero -->
+  <div class="isha-hero">
+    <div class="isha-hero-orb" aria-hidden="true"></div>
+    <div class="isha-hero-text">
+      <div class="isha-hero-name">ISHA AI</div>
+      <div class="isha-hero-by">BY SHÙ VRÔ</div>
+      <div class="isha-hero-sub">Premium voice assistant — talk to Isha anytime.</div>
+    </div>
+  </div>
+
+
+  <!-- 1. AI Connection & Model -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="section-title">Gemini Live Connection</div>
+    </div>
+    <div class="card">
+      <label class="field-label">Gemini API Key</label>
+      <div class="input-wrapper">
+        <input class="text-input" id="apiKeyInput" placeholder="AIzaSy..." type="password" autocomplete="off" autocapitalize="off" spellcheck="false"/>
+        <button type="button" class="input-icon-btn" onclick="toggleApiKeyVisibility()" title="Show/Hide">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" id="eyeIcon">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+      <div class="paste-link-row">
+        <button type="button" class="action-text-btn" onclick="pasteApiKey()">PASTE FROM CLIPBOARD</button>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <label class="field-label">AI Neural Model</label>
+        <select class="select-input" id="modelSelect">
+          <option value="models/gemini-3.1-flash-live-preview">Gemini 3.1 Flash Live (Ultra-Low Latency ~700ms)</option>
+          <option value="models/gemini-3.8-live" selected>Gemini 3.8 Live (Flagship Conversational Intelligence - Recommended)</option>
+          <option value="models/gemini-2.5-flash-native-audio-preview-12-2025">Gemini 2.5 Flash Native Audio Preview (12-2025)</option>
+        </select>
+        <div class="field-hint">Ultra-low latency streaming model with instant voice response (~700ms).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Voice & Persona -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v5M8 23h8"/></svg>
+      </div>
+      <div class="section-title">Voice &amp; Personality</div>
+    </div>
+    <div class="card">
+      <label class="field-label">Voice Timbre</label>
+      <div class="pills-grid" id="voiceGrid">
+        <div class="pill-choice" data-voice="Puck" onclick="selectVoice('Puck')">Puck</div>
+        <div class="pill-choice" data-voice="Charon" onclick="selectVoice('Charon')">Charon</div>
+        <div class="pill-choice" data-voice="Aoede" onclick="selectVoice('Aoede')">Aoede</div>
+        <div class="pill-choice" data-voice="Fenrir" onclick="selectVoice('Fenrir')">Fenrir</div>
+        <div class="pill-choice" data-voice="Kore" onclick="selectVoice('Kore')">Kore</div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">Personality Tone</label>
+        <div class="pills-grid" id="personalityGrid" style="grid-template-columns: 1fr 1fr;">
+          <div class="pill-choice" data-personality="Assistant Mode" onclick="selectPersonality('Assistant Mode')">Assistant</div>
+          <div class="pill-choice" data-personality="Girlfriend Mode" onclick="selectPersonality('Girlfriend Mode')">Companion</div>
+          <div class="pill-choice" data-personality="Professional Mode" onclick="selectPersonality('Professional Mode')">Executive</div>
+          <div class="pill-choice" data-personality="Focus Mode" onclick="selectPersonality('Focus Mode')">Focus</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">Your Preferred Name</label>
+        <div class="input-wrapper">
+          <input class="text-input" id="userNameInput" placeholder="Sir / Boss / Your Name" type="text" autocomplete="off" spellcheck="false"/>
+        </div>
+        <div class="field-hint">Isha will address you respectfully using this name.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Spoken Language Core -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
+      </div>
+      <div class="section-title">Spoken Language Core</div>
+    </div>
+    <div class="card">
+      <label class="field-label">Conversation Language</label>
+      <select class="select-input" id="languageSelect">
+        <option value="Auto (All Indian Languages)">Auto (All Indian Languages - Smart Switch)</option>
+        <option value="English">English (Indian / Global)</option>
+        <option value="Hindi">Hindi (हिंदी)</option>
+        <option value="Hinglish">Hinglish (Hindi + English)</option>
+        <option value="Telugu">Telugu (తెలుగు / Telugish)</option>
+        <option value="Tamil">Tamil (தமிழ் / Tanglish)</option>
+        <option value="Bengali">Bengali (বাংলা)</option>
+        <option value="Marathi">Marathi (मराठी)</option>
+        <option value="Bhojpuri">Bhojpuri / Bihari (भोजपुरी)</option>
+        <option value="Punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+        <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+        <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
+        <option value="Malayalam">Malayalam (മലയാളം)</option>
+        <option value="Odia">Odia (ଓଡ଼ିଆ)</option>
+        <option value="Urdu">Urdu (اردو)</option>
+      </select>
+      <div class="field-hint">Select a specific Indian language to force Isha to talk ONLY in that language. Select Auto to dynamically mirror whatever language you speak.</div>
+    </div>
+  </div>
+
+  <!-- 4. Admin Voice Lock & Biometrics -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="section-title">Admin Voice Lock</div>
+    </div>
+    <div class="card">
+      <div class="voice-lock-head">
+        <div>
+          <div class="switch-title">Only my voice controls Isha</div>
+          <div class="switch-subtitle">Admin voice lock — Isha listens only to you. Other voices are ignored, and no command from them will run.</div>
+        </div>
+        <div class="voice-lock-status pending" id="voiceLockStatus" role="status">NOT SET UP</div>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Enforce owner voice biometrics</div>
+          <div class="switch-subtitle">Commands and actions execute only when spoken by the verified admin.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchOwnerVoice"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <ol class="setup-steps">
+        <li><strong>Set up your voice</strong><span>Tap the button below and speak the phrases clearly. This teaches Isha your voice (your admin voice print).</span></li>
+        <li><strong>Turn on the lock</strong><span>After enrollment, switch on “Enforce owner voice biometrics” above, then tap SAVE.</span></li>
+        <li><strong>Just talk to Isha</strong><span>Anyone else's voice won't be followed — Isha waits for you, and only you.</span></li>
+      </ol>
+
+      <button type="button" class="card-action-btn primary" onclick="openVoiceEnrollment()">SET UP MY VOICE — ADMIN ENROLLMENT</button>
+      <button type="button" class="card-action-btn secondary" onclick="openVoiceEnrollment()">RE-RECORD / TEST MY VOICE</button>
+
+      <div class="companion-preset">
+        <div class="companion-preset-title">Isha — your emotional companion</div>
+        <p>Warm, caring and deeply human-like — she responds with real feeling, like someone close to you. One tap sets her companion personality and voice, and makes her wait for you to speak first.</p>
+        <button type="button" class="card-action-btn primary" style="margin-top:11px;" onclick="applyIshaCompanion()">MAKE ISHA MY COMPANION</button>
+      </div>
+
+      <div class="switch-row v2-divider">
+        <div class="switch-label-area">
+          <div class="switch-title">Wait for my voice first</div>
+          <div class="switch-subtitle">Isha won't start a conversation on her own. She speaks only after you speak — and only follows your commands.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchWaitForAdmin"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Emotional companion mode</div>
+          <div class="switch-subtitle">Real feeling, natural human-like words — Isha talks like someone who truly cares about you.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchEmotionalCompanion"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Stable connection mode</div>
+          <div class="switch-subtitle">Keeps the live connection stable with auto-reconnect — it won't switch off on its own.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchStableConnection" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Media & Automations -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </div>
+      <div class="section-title">Automations</div>
+    </div>
+    <div class="card">
+      <div class="switch-row">
+        <div class="switch-label-area">
+          <div class="switch-title">YouTube Automation</div>
+          <div class="switch-subtitle">Seamless song search, direct playback, and media control (zero API key required).</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchYouTube" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);">
+        <div class="switch-label-area">
+          <div class="switch-title">Silent Execution Mode</div>
+          <div class="switch-subtitle">Execute commands silently without talking or verbal commentary.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSilentExecution"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Memory Core -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </div>
+      <div class="section-title">Memory Core</div>
+    </div>
+    <div class="card">
+      <div class="switch-title">Persistent Neural Memory</div>
+      <div class="field-hint">Isha remembers your routine, favorite songs, contacts, and preferences across restarts.</div>
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button type="button" class="card-action-btn secondary" style="margin-top:0; flex:1;" onclick="viewMemories()">VIEW MEMORIES</button>
+        <button type="button" class="card-action-btn danger" style="margin-top:0; flex:1;" onclick="clearMemories()">CLEAR ALL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. System Permissions & Health -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <div class="section-title">System Permissions</div>
+    </div>
+    <div class="card">
+      <div class="perm-item">
+        <div class="perm-info">
+          <div class="perm-name">Microphone Access</div>
+          <div class="perm-desc">Required for real-time voice streaming</div>
+        </div>
+        <div class="perm-badge missing" id="permMic" onclick="requestPerm('mic')">ALLOW</div>
+      </div>
+
+      <div class="perm-item">
+        <div class="perm-info">
+          <div class="perm-name">Background Service / Notifications</div>
+          <div class="perm-desc">Allows Isha to stay active in background</div>
+        </div>
+        <div class="perm-badge missing" id="permNotification" onclick="requestPerm('notification')">ALLOW</div>
+      </div>
+
+      <div class="perm-item">
+        <div class="perm-info">
+          <div class="perm-name">Unrestricted Battery</div>
+          <div class="perm-desc">Prevents system from killing background assistant</div>
+        </div>
+        <div class="perm-badge missing" id="permBattery" onclick="requestPerm('battery')">ALLOW</div>
+      </div>
+
+      <div class="perm-item">
+        <div class="perm-info">
+          <div class="perm-name">Accessibility Automation</div>
+          <div class="perm-desc">Autonomous phone screen touch, type, and control</div>
+        </div>
+        <div class="perm-badge missing" id="permAccessibility" onclick="requestPerm('accessibility')">ALLOW</div>
+      </div>
+
+      <div class="perm-item">
+        <div class="perm-info">
+          <div class="perm-name">Modify System Settings</div>
+          <div class="perm-desc">Adjust screen brightness and system volume</div>
+        </div>
+        <div class="perm-badge missing" id="permSettings" onclick="requestPerm('settings')">ALLOW</div>
+      </div>
+
+      <div class="perm-item">
+        <div class="perm-info">
+          <div class="perm-name">Contacts Access</div>
+          <div class="perm-desc">Call and message contacts by spoken name</div>
+        </div>
+        <div class="perm-badge missing" id="permContacts" onclick="requestPerm('contacts')">ALLOW</div>
+      </div>
+
+      <button type="button" class="card-action-btn primary" onclick="grantAllPerms()">GRANT ALL PERMISSIONS</button>
+    </div>
+  </div>
+
+
+
+  <!-- 8. Social Media Autopilot -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      </div>
+      <div class="section-title">Social Media Autopilot</div>
+    </div>
+    <div class="card">
+      <div class="switch-row">
+        <div class="switch-label-area">
+          <div class="switch-title">Isha handles my social media — 24×7</div>
+          <div class="switch-subtitle">Around the clock, even while this phone sleeps: Isha watches your platforms, notices new comments and messages, reads your previous conversation with that person, and replies in context — warm and caring, like a girlfriend who looks after you.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSocialAutopilot"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row v2-divider">
+        <div class="switch-label-area">
+          <div class="switch-title">Watch comments &amp; mentions</div>
+          <div class="switch-subtitle">New comments are followed and answered. You get a quiet summary later — never spam.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSocialComments"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Auto-reply to messages</div>
+          <div class="switch-subtitle">When you are away, Isha replies to your chats herself — naturally, from your previous conversations with each person.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSocialAutoReply"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Read previous chats before replying</div>
+          <div class="switch-subtitle">She studies your earlier conversation with that person first, so every reply fits perfectly and sounds personal.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSocialReadHistory" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Quiet mode — “Isha, stay silent”</div>
+          <div class="switch-subtitle">The moment you turn this on (or tell her to stay silent), Isha stops talking and sends nothing at all — until you say otherwise.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSocialQuiet"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Call me when a message arrives</div>
+          <div class="switch-subtitle">If anyone messages you, Isha calls out and tells you — who it is and on which platform — so you never miss anything. She respects your silent / DND mode.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchNotifyAnnounce"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Read the message preview aloud</div>
+          <div class="switch-subtitle">Off = she only says the sender's name. On = she also reads what they wrote.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchNotifyPreview"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="social-platforms">
+        <div class="social-platform"><span class="dot whatsapp"></span>WhatsApp<small>Auto-reply ready</small></div>
+        <div class="social-platform"><span class="dot facebook"></span>Facebook<small>Comments &amp; messages</small></div>
+        <div class="social-platform"><span class="dot telegram"></span>Telegram<small>Messages</small></div>
+        <div class="social-platform"><span class="dot tiktok"></span>TikTok<small>Comments &amp; mentions</small></div>
+      </div>
+
+      <div class="social-note">Works only with accounts already signed in on this phone — Isha never asks for your passwords. Sensitive chats (money, complaints, serious matters) are never auto-replied: she keeps those waiting safely for you.</div>
+    </div>
+  </div>
+
+
+  <!-- 9. Power System: Always Alive & Android Automation -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="section-title">Power System — Always Alive</div>
+    </div>
+    <div class="card">
+      <div class="switch-row">
+        <div class="switch-label-area">
+          <div class="switch-title">Keep Isha alive inside my phone — 24×7</div>
+          <div class="switch-subtitle">She stays living in this phone around the clock: after restart, after the screen sleeps, always ready when you call her name.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchAlwaysAlive"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Start automatically on boot</div>
+          <div class="switch-subtitle">After every restart, Isha wakes up on her own and resumes watching over your phone and socials.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchAutoStartBoot" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Keep screen &amp; connection awake</div>
+          <div class="switch-subtitle">While a session is active, the connection stays alive — no auto-off in the middle of your work.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchKeepAwake" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button type="button" class="card-action-btn secondary" onclick="requestPerm('battery')">ALLOW UNRESTRICTED BATTERY (STOP AUTO-KILL)</button>
+
+      <div class="switch-row v2-divider">
+        <div class="switch-label-area">
+          <div class="switch-title">Full Android automation</div>
+          <div class="switch-subtitle">Isha can modify your phone exactly as you say — open apps, tap, type, swipe, change settings, use the browser and terminal.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchAutomationMaster" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Screen monitoring (Screen Vision)</div>
+          <div class="switch-subtitle">Isha can see and understand your screen — only when you start Screen Vision yourself. She never watches secretly.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchScreenMonitor"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Long commands, step by step</div>
+          <div class="switch-subtitle">Big multi-step jobs are broken into steps and finished one by one — she keeps going, verifies each step, and reports progress until it's fully done.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchLongCommands" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">Ask me before sensitive actions</div>
+          <div class="switch-subtitle">Before sending money, deleting things, or anything irreversible, Isha always confirms with you first.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchConfirmSensitive" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="social-platforms">
+        <div class="cap-row"><span class="dot apps"></span>Open apps &amp; control phone<small>Intents + accessibility</small></div>
+        <div class="cap-row"><span class="dot screen"></span>See &amp; understand screen<small>Screen Vision — you start it</small></div>
+        <div class="cap-row"><span class="dot tap"></span>Type, tap &amp; swipe<small>Accessibility automation</small></div>
+        <div class="cap-row"><span class="dot web"></span>Browser &amp; web tasks<small>In-app browser</small></div>
+        <div class="cap-row"><span class="dot term"></span>Terminal &amp; files<small>Shell &amp; file tools</small></div>
+        <div class="cap-row"><span class="dot call"></span>Calls, messages &amp; contacts<small>Phone tools</small></div>
+      </div>
+
+      <div class="power-examples">
+        <b>Try saying:</b> “Isha, WhatsApp-e Rahul-ke message pathao” • “Ei screen-ta dekhe bujhiye dao” • “Ekta lomba kaj koro — step by step…” • “Isha, stay silent” • “Isha, you can talk now”
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Support Center -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M3 13a2 2 0 0 1 2-2h1v6H5a2 2 0 0 1-2-2v-2z"/><path d="M21 13a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2v-2z"/><path d="M18 17v1a3 3 0 0 1-3 3h-2"/></svg>
+      </div>
+      <div class="section-title">Support Center</div>
+    </div>
+    <div class="card">
+      <div class="support-intro">Need a hand with Isha? Reach Shù Vrô directly on any platform below — usually replies fast.</div>
+      <div class="support-links">
+      <a class="support-link telegram" data-support-url href="https://t.me/Shuvrojr07" target="_blank" rel="noopener noreferrer" aria-label="Telegram Support Center, at Shuvrojr07">
+        <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></span>
+        <span class="support-txt"><strong>Telegram Support Center</strong><small>@Shuvrojr07</small></span>
+        <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="support-link facebook" data-support-url href="https://www.facebook.com/shuvromridha77" target="_blank" rel="noopener noreferrer" aria-label="Facebook Support Center, shuvromridha77">
+        <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.8c0-.9.3-1.6 1.6-1.6h1.6V3.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.6H8.1V13h2.7v8h2.7z"/></svg></span>
+        <span class="support-txt"><strong>Facebook Support Center</strong><small>facebook.com/shuvromridha77</small></span>
+        <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="support-link tiktok" data-support-url href="https://www.tiktok.com/@shuvromridha07" target="_blank" rel="noopener noreferrer" aria-label="TikTok, at shuvromridha07">
+        <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V4h-6z"/></svg></span>
+        <span class="support-txt"><strong>TikTok</strong><small>@shuvromridha07</small></span>
+        <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      </div>
+      <div class="support-foot">Isha AI BY Shù Vrô</div>
+    </div>
+  </div>
+
+  <!-- 11. Creator & Attribution -->
+  <div class="section">
+    <div class="creator-card">
+      <div class="creator-title">Creator &amp; Lead Developer</div>
+      <div class="creator-name">Shù Vrô</div>
+      <div class="creator-sub">Isha AI — Premium Voice Assistant</div>
+      <div>
+        <div class="creator-badge">Isha AI BY Shù Vrô</div>
+      </div>
+      <div style="margin-top:10px; font-size:0.70rem; color:var(--text-muted); font-weight:600;">
+        Isha AI BY Shù Vrô • Neural Core Edition
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+  let selectedVoice = "Puck";
+  let selectedPersonality = "Assistant Mode";
+  let ownerVoiceEnrolled = null;
+
+  const $id = (id) => document.getElementById(id);
+  const $checked = (id) => { const el = $id(id); return !!(el && el.checked); };
+
+  function updateVoiceLockUI() {
+    const chip = $id('voiceLockStatus');
+    if (!chip) return;
+    const on = $checked('switchOwnerVoice');
+    chip.className = 'voice-lock-status ' + (on ? 'active' : 'pending');
+    chip.textContent = on
+      ? (ownerVoiceEnrolled === false ? 'LOCK ON — SETUP PENDING' : 'ADMIN LOCK ON')
+      : (ownerVoiceEnrolled ? 'VOICE ENROLLED' : 'NOT SET UP');
+  }
+
+  // "Make Isha my companion": uses the existing native personality + voice
+  // fields (Girlfriend Mode + Kore), so it takes effect with the current app.
+  function applyIshaCompanion() {
+    selectPersonality('Girlfriend Mode');
+    selectVoice('Kore');
+    if ($id('switchWaitForAdmin')) $id('switchWaitForAdmin').checked = true;
+    if ($id('switchEmotionalCompanion')) $id('switchEmotionalCompanion').checked = true;
+    if ($id('switchStableConnection')) $id('switchStableConnection').checked = true;
+    showToast('Isha is now your emotional companion — tap SAVE');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    // Cancel any pending hide so rapid toasts don't vanish early (bug fix).
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // Isha AI: the native app injects `JarvisSettingsBridge`. Expose the same
+  // object as `IshaSettingsBridge` too, without breaking the old name.
+  try {
+    Object.defineProperty(window, 'IshaSettingsBridge', {
+      configurable: true,
+      get: function() { return window.JarvisSettingsBridge || null; }
+    });
+  } catch (e) { /* best-effort alias */ }
+
+  function goBack() {
+    if (window.JarvisSettingsBridge && window.JarvisSettingsBridge.onBackClicked) {
+      window.JarvisSettingsBridge.onBackClicked();
+    }
+  }
+
+  function pasteApiKey() {
+    if (window.JarvisSettingsBridge && window.JarvisSettingsBridge.pasteApiKey) {
+      window.JarvisSettingsBridge.pasteApiKey();
+    } else if (navigator.clipboard && navigator.clipboard.readText) {
+      // Browser/preview fallback so the button is never dead.
+      navigator.clipboard.readText()
+        .then(function(text) { if (text) setApiKey(text.trim()); else showToast('Clipboard is empty'); })
+        .catch(function() { showToast('Tap & hold the API key field to paste'); });
+    } else {
+      showToast('Tap & hold the API key field to paste');
+    }
+  }
+
+  function setApiKey(key) {
+    document.getElementById('apiKeyInput').value = key;
+    showToast('API Key pasted');
+  }
+
+  function toggleApiKeyVisibility() {
+    const input = document.getElementById('apiKeyInput');
+    const btn = input && input.parentElement ? input.parentElement.querySelector('.input-icon-btn') : null;
+    const eye = document.getElementById('eyeIcon');
+    const showing = input.type === 'password';
+    input.type = showing ? 'text' : 'password';
+    if (btn) {
+      btn.setAttribute('aria-pressed', showing ? 'true' : 'false');
+      btn.setAttribute('aria-label', showing ? 'Hide API key' : 'Show API key');
+    }
+    if (eye) eye.style.opacity = showing ? '0.45' : '1';
+    input.setAttribute('aria-label', showing ? 'API key (visible)' : 'API key');
+  }
+
+  function selectVoice(voice) {
+    const pills = document.querySelectorAll('#voiceGrid .pill-choice');
+    let found = false;
+    pills.forEach(el => { if (el.getAttribute('data-voice') === voice) found = true; });
+    if (!found) { console.warn("Unknown voice ignored:", voice); return; }
+    selectedVoice = voice;
+    pills.forEach(el => {
+      const on = el.getAttribute('data-voice') === voice;
+      el.classList.toggle('selected', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function selectPersonality(personality) {
+    const pills = document.querySelectorAll('#personalityGrid .pill-choice');
+    let found = false;
+    pills.forEach(el => { if (el.getAttribute('data-personality') === personality) found = true; });
+    if (!found) { console.warn("Unknown personality ignored:", personality); return; }
+    selectedPersonality = personality;
+    pills.forEach(el => {
+      const on = el.getAttribute('data-personality') === personality;
+      el.classList.toggle('selected', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function openVoiceEnrollment() {
+    if (window.JarvisSettingsBridge && window.JarvisSettingsBridge.openVoiceEnrollment) {
+      window.JarvisSettingsBridge.openVoiceEnrollment();
+    } else {
+      showToast('Voice training opens inside the Isha AI app');
+    }
+  }
+
+  function viewMemories() {
+    if (window.JarvisSettingsBridge && window.JarvisSettingsBridge.viewMemories) {
+      window.JarvisSettingsBridge.viewMemories();
+    } else {
+      showToast('Memories live inside the Isha AI app');
+    }
+  }
+
+  function clearMemories() {
+    if (window.JarvisSettingsBridge && window.JarvisSettingsBridge.clearMemories) {
+      window.JarvisSettingsBridge.clearMemories();
+    } else {
+      showToast('Memory clearing happens inside the Isha AI app');
+    }
+  }
+
+  function requestPerm(type) {
+    // Bug fix: an already-granted badge still carried the click handler and
+    // re-requested the permission. Ignore taps on ACTIVE badges.
+    const badgeIds = { mic: 'permMic', notification: 'permNotification', battery: 'permBattery', accessibility: 'permAccessibility', settings: 'permSettings', contacts: 'permContacts' };
+    const badge = badgeIds[type] ? document.getElementById(badgeIds[type]) : null;
+    if (badge && badge.classList.contains('granted')) return;
+    if (window.JarvisSettingsBridge && window.JarvisSettingsBridge.requestPermission) {
+      window.JarvisSettingsBridge.requestPermission(type);
+    } else {
+      showToast('Permission request needs the Isha AI app');
+    }
+  }
+
+  function grantAllPerms() {
+    if (window.JarvisSettingsBridge && window.JarvisSettingsBridge.requestAllPermissions) {
+      window.JarvisSettingsBridge.requestAllPermissions();
+    } else {
+      showToast('Grant permissions inside the Isha AI app');
+    }
+  }
+
+  function setBadgeState(elementId, isGranted) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    if (isGranted) {
+      el.textContent = "ACTIVE";
+      el.className = "perm-badge granted";
+      el.setAttribute('aria-disabled', 'true');
+      el.tabIndex = -1; // not actionable — keep it out of the tab order
+    } else {
+      el.textContent = "ALLOW";
+      el.className = "perm-badge missing";
+      el.removeAttribute('aria-disabled');
+      el.tabIndex = 0;
+    }
+  }
+
+  window.updatePermissions = function(permsJsonStr) {
+    try {
+      const p = typeof permsJsonStr === 'string' ? JSON.parse(permsJsonStr) : permsJsonStr;
+      setBadgeState('permMic', p.mic);
+      setBadgeState('permNotification', p.notification);
+      setBadgeState('permBattery', p.battery);
+      setBadgeState('permAccessibility', p.accessibility);
+      setBadgeState('permSettings', p.settings);
+      setBadgeState('permContacts', p.contacts);
+    } catch (e) {
+      console.error("Failed to parse permissions", e);
+    }
+  };
+
+  window.initSettings = function(settingsJsonStr) {
+    try {
+      const s = typeof settingsJsonStr === 'string' ? JSON.parse(settingsJsonStr) : settingsJsonStr;
+      const setSelect = function(id, val) {
+        const el = document.getElementById(id);
+        // Bug fix: assigning a value with no matching <option> silently blanks
+        // the select (and would save an empty value). Only set known values.
+        if (el && val && Array.prototype.some.call(el.options, o => o.value === val)) el.value = val;
+      };
+      if (s.apiKey) document.getElementById('apiKeyInput').value = s.apiKey;
+      setSelect('modelSelect', s.model);
+      if (s.voice) selectVoice(s.voice);
+      setSelect('languageSelect', s.language);
+      if (s.personality) selectPersonality(s.personality);
+      if (s.userName) document.getElementById('userNameInput').value = s.userName;
+      if (s.ownerVoiceEnabled !== undefined) {
+        document.getElementById('switchOwnerVoice').checked = s.ownerVoiceEnabled;
+      }
+      const lockVal = s.voiceLockEnabled !== undefined ? s.voiceLockEnabled
+        : (s.ownerVoiceOnly !== undefined ? s.ownerVoiceOnly : s.adminVoiceLockEnabled);
+      if (lockVal !== undefined) document.getElementById('switchOwnerVoice').checked = !!lockVal;
+      const enrolledVal = s.ownerEnrolled !== undefined ? s.ownerEnrolled
+        : (s.voiceEnrolled !== undefined ? s.voiceEnrolled
+        : (s.adminVoiceEnrolled !== undefined ? s.adminVoiceEnrolled
+        : (s.hasOwnerVoice !== undefined ? s.hasOwnerVoice : s.enrollmentComplete)));
+      if (enrolledVal !== undefined) ownerVoiceEnrolled = !!enrolledVal;
+      const waitVal = s.waitForAdmin !== undefined ? s.waitForAdmin : s.onlyAdminVoice;
+      if (waitVal !== undefined && $id('switchWaitForAdmin')) $id('switchWaitForAdmin').checked = !!waitVal;
+      const emoVal = s.emotionalCompanion !== undefined ? s.emotionalCompanion : s.emotionalCompanionMode;
+      if (emoVal !== undefined && $id('switchEmotionalCompanion')) $id('switchEmotionalCompanion').checked = !!emoVal;
+      const stableVal = s.stableConnection !== undefined ? s.stableConnection
+        : (s.stableConnectionMode !== undefined ? s.stableConnectionMode : s.keepAlive);
+      if (stableVal !== undefined && $id('switchStableConnection')) $id('switchStableConnection').checked = !!stableVal;
+      if (s.socialAutopilot !== undefined && $id('switchSocialAutopilot')) $id('switchSocialAutopilot').checked = !!s.socialAutopilot;
+      const socCommentsVal = s.socialComments !== undefined ? s.socialComments : s.watchComments;
+      if (socCommentsVal !== undefined && $id('switchSocialComments')) $id('switchSocialComments').checked = !!socCommentsVal;
+      if (s.socialAutoReply !== undefined && $id('switchSocialAutoReply')) $id('switchSocialAutoReply').checked = !!s.socialAutoReply;
+      const socHistoryVal = s.socialReadHistory !== undefined ? s.socialReadHistory : s.readConversationHistory;
+      if (socHistoryVal !== undefined && $id('switchSocialReadHistory')) $id('switchSocialReadHistory').checked = !!socHistoryVal;
+      const quietVal = s.socialQuietMode !== undefined ? s.socialQuietMode : s.quietMode;
+      if (quietVal !== undefined) {
+        if ($id('switchSocialQuiet')) $id('switchSocialQuiet').checked = !!quietVal;
+        if ($id('switchSilentExecution')) $id('switchSilentExecution').checked = !!quietVal;
+      }
+      const notifyVal = s.notifyAnnounce !== undefined ? s.notifyAnnounce : s.announceNotifications;
+      if (notifyVal !== undefined && $id('switchNotifyAnnounce')) $id('switchNotifyAnnounce').checked = !!notifyVal;
+      const previewVal = s.notifyReadPreview !== undefined ? s.notifyReadPreview : s.readPreviewAloud;
+      if (previewVal !== undefined && $id('switchNotifyPreview')) $id('switchNotifyPreview').checked = !!previewVal;
+      if (s.alwaysAlive !== undefined && $id('switchAlwaysAlive')) $id('switchAlwaysAlive').checked = !!s.alwaysAlive;
+      if (s.autoStartOnBoot !== undefined && $id('switchAutoStartBoot')) $id('switchAutoStartBoot').checked = !!s.autoStartOnBoot;
+      if (s.keepAwake !== undefined && $id('switchKeepAwake')) $id('switchKeepAwake').checked = !!s.keepAwake;
+      if (s.automationEnabled !== undefined && $id('switchAutomationMaster')) $id('switchAutomationMaster').checked = !!s.automationEnabled;
+      const screenVal = s.screenMonitoring !== undefined ? s.screenMonitoring : s.screenMonitor;
+      if (screenVal !== undefined && $id('switchScreenMonitor')) $id('switchScreenMonitor').checked = !!screenVal;
+      const longVal = s.longCommandMode !== undefined ? s.longCommandMode : s.longCommands;
+      if (longVal !== undefined && $id('switchLongCommands')) $id('switchLongCommands').checked = !!longVal;
+      const confirmVal = s.confirmSensitiveActions !== undefined ? s.confirmSensitiveActions : s.confirmSensitive;
+      if (confirmVal !== undefined && $id('switchConfirmSensitive')) $id('switchConfirmSensitive').checked = !!confirmVal;
+      updateVoiceLockUI();
+      if (s.youtubeEnabled !== undefined) {
+        document.getElementById('switchYouTube').checked = s.youtubeEnabled;
+      }
+      if (s.silentExecutionMode !== undefined) {
+        document.getElementById('switchSilentExecution').checked = s.silentExecutionMode;
+        if ($id('switchSocialQuiet')) $id('switchSocialQuiet').checked = !!s.silentExecutionMode;
+      }
+      if (s.permissions) {
+        window.updatePermissions(s.permissions);
+      }
+    } catch (e) {
+      console.error("Failed to init settings", e);
+    }
+  };
+
+  window.updateSettings = window.initSettings;
+
+  function saveAll() {
+    const payload = {
+      apiKey: document.getElementById('apiKeyInput').value.trim(),
+      model: document.getElementById('modelSelect').value,
+      voice: selectedVoice,
+      language: document.getElementById('languageSelect').value,
+      personality: selectedPersonality,
+      userName: document.getElementById('userNameInput').value.trim(),
+      ownerVoiceEnabled: document.getElementById('switchOwnerVoice').checked,
+      youtubeEnabled: document.getElementById('switchYouTube').checked,
+      silentExecutionMode: $checked('switchSilentExecution') || $checked('switchSocialQuiet'),
+      voiceLockEnabled: $checked('switchOwnerVoice'),
+      onlyAdminVoice: $checked('switchOwnerVoice'),
+      waitForAdmin: $checked('switchWaitForAdmin'),
+      emotionalCompanion: $checked('switchEmotionalCompanion'),
+      stableConnection: $checked('switchStableConnection'),
+      socialAutopilot: $checked('switchSocialAutopilot'),
+      socialCommentsWatch: $checked('switchSocialComments'),
+      socialAutoReply: $checked('switchSocialAutoReply'),
+      socialReadHistory: $checked('switchSocialReadHistory'),
+      socialQuietMode: $checked('switchSocialQuiet'),
+      notifyAnnounce: $checked('switchNotifyAnnounce'),
+      notifyReadPreview: $checked('switchNotifyPreview'),
+      alwaysAlive: $checked('switchAlwaysAlive'),
+      autoStartOnBoot: $checked('switchAutoStartBoot'),
+      keepAwake: $checked('switchKeepAwake'),
+      automationEnabled: $checked('switchAutomationMaster'),
+      screenMonitoring: $checked('switchScreenMonitor'),
+      longCommandMode: $checked('switchLongCommands'),
+      confirmSensitiveActions: $checked('switchConfirmSensitive')
+    };
+
+    if (!payload.apiKey) {
+      // Saved anyway (other settings still apply), but warn — no silent failure.
+      showToast('Saved — but the API key is empty, Isha may not connect');
+    }
+    if (window.JarvisSettingsBridge && window.JarvisSettingsBridge.saveSettings) {
+      window.JarvisSettingsBridge.saveSettings(JSON.stringify(payload));
+    } else if (payload.apiKey) {
+      showToast('Settings saved');
+    }
+  }
+
+  // Keyboard access for pill choices and permission badges (they are divs).
+  document.querySelectorAll('.pill-choice, .perm-badge').forEach(function(el) {
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('role', 'button');
+    if (el.classList.contains('pill-choice')) el.setAttribute('aria-pressed', 'false');
+    el.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.click(); }
+    });
+  });
+
+  // Support Center links: let a native bridge open them externally if present,
+  // otherwise use the normal target="_blank" anchor behaviour.
+  document.querySelectorAll('a[data-support-url]').forEach(function(link) {
+    link.addEventListener('click', function(ev) {
+      var bridge = window.JarvisSettingsBridge;
+      var opener = bridge && (bridge.openUrl || bridge.openExternalUrl || bridge.launchUrl);
+      if (opener) {
+        ev.preventDefault();
+        try { opener.call(bridge, link.href); } catch (e) { window.open(link.href, '_blank', 'noopener'); }
+      }
+    });
+  });
+
+  // Live reactions for the Admin Voice Lock controls.
+  if ($id('switchOwnerVoice')) $id('switchOwnerVoice').addEventListener('change', updateVoiceLockUI);
+  if ($id('switchSocialQuiet')) $id('switchSocialQuiet').addEventListener('change', function() {
+    if ($id('switchSilentExecution')) $id('switchSilentExecution').checked = this.checked;
+  });
+  if ($id('switchSilentExecution')) $id('switchSilentExecution').addEventListener('change', function() {
+    if ($id('switchSocialQuiet')) $id('switchSocialQuiet').checked = this.checked;
+  });
+  if ($id('switchEmotionalCompanion')) $id('switchEmotionalCompanion').addEventListener('change', function() {
+    if (this.checked) selectPersonality('Girlfriend Mode');
+  });
+
+  // Initial defaults
+  selectVoice("Puck");
+  selectPersonality("Assistant Mode");
+  updateVoiceLockUI();
+</script>
+</body>
+</html>

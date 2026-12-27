@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" style="background:transparent">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cat avatar • Isha AI</title>
+<style>
+  html, body { height:100%; margin:0; }
+  body { display:flex; align-items:center; justify-content:center; background:transparent; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; touch-action:manipulation; }
+  #root { display:flex; flex-direction:column; align-items:center; gap:16px; }
+</style>
+
+  /* Isha AI offline fallback avatar */
+  .isha-fallback{ width:64px; height:64px; animation:ishaFloat 3.2s ease-in-out infinite; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  @keyframes ishaFloat{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-5px); } }
+  @media (prefers-reduced-motion: reduce){ .isha-fallback{ animation:none; } }
+</head>
+<body>
+<div id="root"></div>
+
+<script type="module">
+  // Real mouse hover ko library tak jaane se rokte hain (isTrusted = asli input).
+  // Sirf hamare banaye hue (synthetic) move events pass honge.
+  for (const t of ["pointermove", "mousemove", "mouseover", "touchmove"])
+    window.addEventListener(t, e => { if (e.isTrusted) e.stopImmediatePropagation(); }, true);
+
+  // Tap hone par: pehle usi point par ek synthetic pointermove bhejo,
+  // phir asli tap library tak jaata hai. Isse library khud accurately
+  // tap ki taraf dekhti hai aur ghost par tap karne se hop bhi karta hai.
+  window.addEventListener("pointerdown", e => {
+    if (!e.isTrusted) return;
+    window.dispatchEvent(new PointerEvent("pointermove", {
+      clientX: e.clientX, clientY: e.clientY,
+      pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: true,
+      bubbles: true, cancelable: true
+    }));
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (el) el.dispatchEvent(new PointerEvent("pointermove", {
+      clientX: e.clientX, clientY: e.clientY,
+      pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: true,
+      bubbles: true, cancelable: true
+    }));
+  }, true);
+
+  try {
+    const React = (await import("https://esm.sh/react@18.3.1")).default;
+    const { createRoot } = await import("https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1");
+    const { BotAvatar } = await import("https://esm.sh/bot-avatars?deps=react@18.3.1,react-dom@18.3.1");
+    const { createElement: h } = React;
+    if (typeof BotAvatar !== "function") throw new Error("BotAvatar unavailable");
+
+    createRoot(document.getElementById("root")).render(
+      h(BotAvatar, { type: "cat", face: "mouth", size: 64, shading: "fabric", interactive: true })
+    );
+  } catch (e) {
+    // Offline / CDN unavailable: show a built-in Isha avatar instead of an error.
+    // (The CDN-backed BotAvatar above is unchanged when internet is available.)
+    const FALLBACK_SHAPE = '<path d="M18 28 16 10l16 10q8-3 16 0l16-10-2 19q6 9 2 20-6 13-24 13T20 49q-6-10-2-21z"/>';
+    document.getElementById("root").innerHTML =
+      '<svg class="isha-fallback" viewBox="0 0 80 70" role="img" aria-label="Isha cat avatar">' +
+      '<defs><linearGradient id="isha-fb" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop stop-color="#ffc462"/><stop offset="1" stop-color="#f47b24"/></linearGradient></defs>' +
+      '' +
+      '<g fill="url(#isha-fb)" stroke="rgba(40,50,70,.12)" stroke-width="1.2">' + FALLBACK_SHAPE + '</g>' +
+      '<ellipse cx="32" cy="34" rx="2.4" ry="3.6" fill="#263247"/>' +
+      '<ellipse cx="48" cy="34" rx="2.4" ry="3.6" fill="#263247"/>' +
+      '<path d="M33 44q7 7 14 0" fill="none" stroke="#263247" stroke-width="2.4" stroke-linecap="round"/></svg>' +
+      '<span class="sr-only" role="status">Isha cat avatar (offline)</span>';
+  }
+</script>
+</body>
+</html>

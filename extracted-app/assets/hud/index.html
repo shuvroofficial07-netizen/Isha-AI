@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<meta name="theme-color" content="#050102">
+<title>Isha AI by Shù Vrô</title>
+<style>
+  :root {
+    --bg-void: #050102;
+    --red-core: #ff1744;
+    --red-glow: #ff2a4b;
+    --red-deep: #7a000d;
+    --red-ember: #ff5252;
+    --red-bright: #ff7582;
+    --gold-accent: #ffb300;
+    --gold-bright: #ffe082;
+    --hud-border: rgba(255, 23, 68, 0.25);
+    --hud-border-bright: rgba(255, 42, 75, 0.75);
+    --hud-glass: rgba(14, 3, 6, 0.82);
+    --text-white: #ffffff;
+    --text-muted: #c99ea6;
+    --text-faint: #6e444c;
+    /* Use monospace and system-ui fallback to prevent cursive system themes */
+    --font-mono: "Roboto Mono", "SF Mono", "Droid Sans Mono", "Consolas", monospace;
+    --font-ui: system-ui, "Roboto", -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-void);
+    color: var(--text-white);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 48%, #220207 0%, #0c0104 55%, #050102 100%);
+    overscroll-behavior: none;
+  }
+
+  .gpu { transform: translateZ(0); will-change: transform; }
+
+  /* Holographic background grid */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 23, 68, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 23, 68, 0.035) 1px, transparent 1px);
+    background-size: 30px 30px;
+    mask-image: radial-gradient(ellipse 95% 75% at 50% 50%, black 25%, transparent 85%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* HUD Viewport */
+  #hud {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 2;
+    padding: calc(44px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ============================================================
+     1. REDESIGNED STARK CYBER HUD HEADER
+     ============================================================ */
+  .header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 52px;
+    padding: 0 14px;
+    background: linear-gradient(180deg, rgba(22, 4, 8, 0.90) 0%, rgba(11, 2, 4, 0.75) 100%);
+    border: 1px solid rgba(255, 23, 68, 0.32);
+    border-radius: 16px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 14px rgba(255, 23, 68, 0.10);
+    position: relative;
+    box-sizing: border-box;
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .reactor-mini-glyph {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #ff5252 40%, #ff1744 75%, #6a000a 100%);
+    box-shadow: 0 0 10px #ff1744, 0 0 18px rgba(255, 23, 68, 0.6);
+    animation: miniCorePulse 2.4s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .reactor-mini-glyph::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1px dashed rgba(255, 82, 82, 0.5);
+  }
+
+  @keyframes miniCorePulse {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px #ff1744); }
+    50% { transform: scale(1.1); filter: drop-shadow(0 0 10px #ff5252); }
+  }
+
+  .brand-text-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1;
+  }
+
+  .brand-title {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(255, 23, 68, 0.7);
+    line-height: 1;
+  }
+
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #ff8a9e;
+    opacity: 0.85;
+    line-height: 1;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    background: rgba(255, 23, 68, 0.10);
+    border: 1px solid rgba(255, 23, 68, 0.4);
+    border-radius: 20px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #ff8a9e;
+    box-shadow: inset 0 0 10px rgba(255, 23, 68, 0.15), 0 0 10px rgba(255, 23, 68, 0.1);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red-core);
+    box-shadow: 0 0 8px var(--red-core);
+    transition: background 0.3s, box-shadow 0.3s;
+    flex-shrink: 0;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hdr-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 23, 68, 0.12);
+    border: 1px solid rgba(255, 23, 68, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ff8a9e;
+    cursor: pointer;
+    transition: transform 0.15s, background-color 0.2s, box-shadow 0.2s;
+  }
+
+  .hdr-btn:active {
+    transform: scale(0.90);
+    background: rgba(255, 23, 68, 0.3);
+    box-shadow: 0 0 14px rgba(255, 23, 68, 0.6);
+  }
+
+  .hdr-btn svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
+  }
+
+  /* ============================================================
+     2. MASSIVE UPGRADED STARK ARC REACTOR CORE (340px)
+     ============================================================ */
+  .orb-center-stage {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+  }
+
+  .reactor-housing {
+    position: relative;
+    width: 330px;
+    height: 330px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Full Vector Arc Reactor SVG Elements */
+  .reactor-svg-rings {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Ring 1: Caliper Ring */
+  .ring-calipers {
+    transform-origin: 165px 165px;
+    animation: rotateClockwise 36s linear infinite;
+  }
+
+  /* Ring 2: 10 Palladium / Energy Coils */
+  .ring-coils {
+    transform-origin: 165px 165px;
+    animation: rotateCounterClockwise 24s linear infinite;
+  }
+
+  /* Ring 3: Fine Inner Dashed Track */
+  .ring-inner-track {
+    transform-origin: 165px 165px;
+    animation: rotateClockwise 14s linear infinite;
+  }
+
+  @keyframes rotateClockwise {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes rotateCounterClockwise {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+  }
+
+  /* Outer Energy Plasma Flare (Diffuse Bloom) */
+  .arc-plasma-bloom {
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 23, 68, 0.45) 0%, rgba(255, 23, 68, 0.15) 55%, transparent 75%);
+    filter: blur(28px);
+    pointer-events: none;
+    transition: transform 0.2s, opacity 0.3s;
+  }
+
+  /* The Multi-Layer Fusion Core */
+  .arc-fusion-core {
+    position: relative;
+    width: 172px;
+    height: 172px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 45% 45%, #ff5252 0%, #ff1744 38%, #b71c1c 72%, #320005 100%);
+    box-shadow:
+      0 0 35px rgba(255, 23, 68, 0.95),
+      0 0 85px rgba(255, 23, 68, 0.55),
+      inset 0 0 30px rgba(255, 255, 255, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+    z-index: 10;
+  }
+
+  /* Palladium Segment Bevel Ring */
+  .arc-fusion-core::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, 0.7);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 138, 158, 0.4) 30%, transparent 68%);
+    filter: blur(1.5px);
+  }
+
+  /* Central Fusion Star Nucleus */
+  .arc-nucleus {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #fff59d 30%, #ff8a9e 65%, #ff1744 100%);
+    box-shadow:
+      0 0 25px #ffffff,
+      0 0 50px #ff5252,
+      0 0 90px rgba(255, 23, 68, 0.85);
+    z-index: 15;
+    transition: transform 0.15s ease-out;
+  }
+
+  /* 8 Radial Magnetic Caliper Vents inside Core */
+  .caliper-vent {
+    position: absolute;
+    width: 4px;
+    height: 18px;
+    background: linear-gradient(180deg, #ffffff 0%, #ff1744 100%);
+    border-radius: 2px;
+    box-shadow: 0 0 8px #ff1744;
+    z-index: 12;
+  }
+  .cv-1 { transform: rotate(0deg) translateY(-60px); }
+  .cv-2 { transform: rotate(45deg) translateY(-60px); }
+  .cv-3 { transform: rotate(90deg) translateY(-60px); }
+  .cv-4 { transform: rotate(135deg) translateY(-60px); }
+  .cv-5 { transform: rotate(180deg) translateY(-60px); }
+  .cv-6 { transform: rotate(225deg) translateY(-60px); }
+  .cv-7 { transform: rotate(270deg) translateY(-60px); }
+  .cv-8 { transform: rotate(315deg) translateY(-60px); }
+
+  /* Subtitle text under the orb in clean monospace */
+  .orb-caption {
+    margin-top: 26px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-shadow: 0 0 10px rgba(255, 23, 68, 0.4);
+    transition: color 0.3s;
+  }
+
+  /* ============================================================
+     3. DYNAMIC STATE ANIMATIONS
+     ============================================================ */
+  #hud[data-state="idle"] .arc-fusion-core {
+    animation: idlePulse 3.4s ease-in-out infinite;
+  }
+
+  @keyframes idlePulse {
+    0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 0 30px rgba(255, 23, 68, 0.8), 0 0 65px rgba(255, 23, 68, 0.4);
+    }
+    50% {
+      transform: scale(1.06);
+      box-shadow: 0 0 45px rgba(255, 23, 68, 1), 0 0 95px rgba(255, 42, 75, 0.65);
+    }
+  }
+
+  #hud[data-state="listening"] .arc-fusion-core {
+    box-shadow: 0 0 55px rgba(255, 23, 68, 1), 0 0 115px rgba(255, 42, 75, 0.85);
+    filter: brightness(1.15);
+  }
+
+  #hud[data-state="listening"] .status-dot {
+    background: #ff1744;
+    box-shadow: 0 0 14px #ff1744;
+  }
+
+  #hud[data-state="listening"] .ring-coils {
+    animation-duration: 6s;
+  }
+
+  #hud[data-state="thinking"] .arc-fusion-core {
+    animation: thinkingVortex 1.3s ease-in-out infinite;
+  }
+
+  @keyframes thinkingVortex {
+    0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 0 35px rgba(255, 145, 0, 0.9), 0 0 80px rgba(255, 23, 68, 0.6);
+    }
+    50% {
+      transform: scale(1.1);
+      box-shadow: 0 0 60px rgba(255, 87, 34, 1), 0 0 115px rgba(255, 23, 68, 0.9);
+      filter: brightness(1.25);
+    }
+  }
+
+  #hud[data-state="thinking"] .arc-nucleus {
+    background: radial-gradient(circle, #ffffff 0%, #ffe082 40%, #ff9100 80%, #ff1744 100%);
+    box-shadow: 0 0 35px #ffe082, 0 0 65px #ff9100;
+  }
+
+  #hud[data-state="thinking"] .status-dot {
+    background: #ff9100;
+    box-shadow: 0 0 14px #ff9100;
+  }
+
+  #hud[data-state="speaking"] .status-dot {
+    background: #ff5252;
+    box-shadow: 0 0 16px #ff5252;
+  }
+
+  /* ============================================================
+     4. CONTROL DOCK (REDESIGNED)
+     ============================================================ */
+  .control-dock {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 9px 12px;
+    background: var(--hud-glass);
+    border: 1px solid var(--hud-border);
+    border-radius: 26px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.75), inset 0 0 15px rgba(255, 23, 68, 0.12);
+  }
+
+  .dock-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 7px 14px;
+    border-radius: 16px;
+    transition: transform 0.12s, color 0.2s, background-color 0.2s;
+  }
+
+  .dock-btn:active {
+    transform: scale(0.88);
+    background: rgba(255, 23, 68, 0.2);
+  }
+
+  .dock-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    transition: transform 0.2s, filter 0.2s;
+  }
+
+  .dock-label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Center Elevated Mic Button */
+  .center-mic-btn {
+    position: relative;
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #ff5252 0%, #ff1744 55%, #990013 100%);
+    border: 2.5px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 0 26px rgba(255, 23, 68, 0.9), 0 6px 18px rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin: -16px 4px 0 4px;
+    transition: transform 0.12s, box-shadow 0.2s;
+    color: #ffffff;
+  }
+
+  .center-mic-btn:active {
+    transform: scale(0.90);
+    box-shadow: 0 0 38px #ff1744;
+  }
+
+  .center-mic-btn svg {
+    width: 30px;
+    height: 30px;
+    fill: #ffffff;
+  }
+
+  .btn-active {
+    color: #ff5252 !important;
+  }
+
+  .btn-active svg {
+    filter: drop-shadow(0 0 8px #ff1744);
+  }
+
+  /* ===== ISHA AI PREMIUM OVERRIDES (by Shù Vrô) ===== */
+  :root{ --isha-pink:#ff5fa2; --isha-rose:#ff2d8d; --isha-gold:#ffd27a; }
+  body{ background:radial-gradient(circle at 50% 42%, #2b0410 0%, #120208 52%, #050102 100%); }
+  .header-bar{ border-radius:18px; background:linear-gradient(180deg, rgba(38,6,16,.92), rgba(14,2,5,.78)); border:1px solid rgba(255,95,162,.38); box-shadow:0 6px 28px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 18px rgba(255,45,141,.12), 0 0 0 1px rgba(255,210,122,.08); }
+  .brand-title{ background:linear-gradient(90deg,#ffffff 10%,#ffb3c9 45%,#ffd27a 95%); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; font-size:1.02rem; letter-spacing:.22em; }
+  .brand-sub{ color:var(--isha-gold); letter-spacing:.30em; font-size:.56rem; opacity:.95; }
+  .reactor-mini-glyph{ background:radial-gradient(circle,#fff 0%,#ff8fb8 35%,#ff2d8d 70%,#7a0030 100%); box-shadow:0 0 12px #ff2d8d,0 0 22px rgba(255,45,141,.55); }
+  .status-pill{ border-color:rgba(255,95,162,.45); color:#ffb3c9; }
+  .reactor-housing{ width:min(330px,88vw,54vh); height:auto; aspect-ratio:1/1; }
+  .ring-calipers,.ring-coils,.ring-inner-track{ transform-box:view-box; transform-origin:center; }
+  .center-mic-btn{ background:radial-gradient(circle at 40% 40%, #ff8fb8 0%, #ff2d8d 48%, #ff1744 78%, #8f0030 100%); border:2.5px solid rgba(255,210,122,.85); box-shadow:0 0 28px rgba(255,45,141,.85), 0 6px 18px rgba(0,0,0,.6); }
+  .control-dock{ border:1px solid rgba(255,95,162,.30); background:linear-gradient(180deg, rgba(26,4,11,.88), rgba(10,1,4,.82)); box-shadow:0 10px 36px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 18px rgba(255,45,141,.10); }
+  .hdr-btn:focus-visible,.dock-btn:focus-visible,.center-mic-btn:focus-visible,.brand-area:focus-visible,.reactor-housing:focus-visible{ outline:2px solid var(--isha-gold); outline-offset:2px; }
+  .credit-line{ text-align:center; margin-top:9px; font-family:var(--font-mono); font-size:.60rem; font-weight:700; letter-spacing:.30em; text-transform:uppercase; color:rgba(255,210,122,.72); }
+  /* Support center sheet */
+  .support-sheet{ position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center; }
+  .support-sheet[hidden]{ display:none !important; }
+  .support-backdrop{ position:absolute; inset:0; background:rgba(3,0,2,.64); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  .support-panel{ position:relative; width:min(480px,calc(100% - 24px)); margin:0 12px calc(12px + env(safe-area-inset-bottom,0px)); padding:20px 18px 16px; border-radius:26px; background:linear-gradient(180deg, rgba(34,5,15,.97), rgba(12,2,5,.97)); border:1px solid rgba(255,95,162,.42); box-shadow:0 18px 50px rgba(0,0,0,.8), 0 0 34px rgba(255,45,141,.22), inset 0 1px 0 rgba(255,255,255,.10); animation:ishaSheetUp .32s cubic-bezier(.2,.9,.3,1); }
+  @keyframes ishaSheetUp{ from{ transform:translateY(36px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
+  .support-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:6px; }
+  .support-kicker{ font-family:var(--font-mono); font-size:.58rem; font-weight:800; letter-spacing:.30em; color:var(--isha-gold); text-transform:uppercase; }
+  .support-title{ font-size:1.28rem; font-weight:900; letter-spacing:.04em; margin-top:3px; background:linear-gradient(90deg,#fff,#ffb3c9 60%,#ffd27a); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .support-sub{ font-size:.80rem; color:var(--text-muted); margin-top:3px; line-height:1.45; }
+  .support-close{ flex:none; width:36px; height:36px; border-radius:12px; border:1px solid rgba(255,95,162,.4); background:rgba(255,45,141,.12); color:#ffd7e6; font-size:1.05rem; line-height:1; cursor:pointer; }
+  .support-close:active{ transform:scale(.92); }
+  .support-links{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .support-link{ display:flex; align-items:center; gap:13px; padding:12px 14px; border-radius:18px; text-decoration:none; color:#fff; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.10); transition:transform .15s, background .2s, border-color .2s; }
+  .support-link:active{ transform:scale(.98); }
+  .support-ico{ flex:none; width:46px; height:46px; border-radius:15px; display:flex; align-items:center; justify-content:center; color:#fff; box-shadow:0 6px 18px rgba(0,0,0,.45); }
+  .support-ico svg{ width:23px; height:23px; fill:currentColor; }
+  .support-link.telegram .support-ico{ background:linear-gradient(135deg,#37aee2,#1e96c8); }
+  .support-link.facebook .support-ico{ background:linear-gradient(135deg,#1877f2,#0d5bd7); }
+  .support-link.tiktok .support-ico{ background:linear-gradient(135deg,#23252d,#000); border:1px solid rgba(255,255,255,.16); text-shadow:2px 0 0 rgba(254,44,85,.8), -2px 0 0 rgba(25,243,210,.8); }
+  .support-txt{ min-width:0; }
+  .support-txt strong{ display:block; font-size:.92rem; font-weight:800; letter-spacing:.02em; }
+  .support-txt small{ display:block; font-size:.76rem; color:#d8a7b4; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .support-arrow{ margin-left:auto; flex:none; width:20px; height:20px; color:var(--isha-gold); }
+  .support-arrow svg{ width:100%; height:100%; }
+  .support-foot{ text-align:center; margin-top:14px; font-family:var(--font-mono); font-size:.60rem; font-weight:700; letter-spacing:.28em; text-transform:uppercase; color:rgba(255,210,122,.75); }
+  @media (max-width:380px){ .brand-title{ font-size:.86rem; letter-spacing:.16em; } .brand-sub{ font-size:.50rem; letter-spacing:.22em; } .status-pill{ padding:6px 10px; font-size:.60rem; } .hdr-btn{ width:32px; height:32px; } }
+  @media (prefers-reduced-motion: reduce){ .ring-calipers,.ring-coils,.ring-inner-track,.reactor-mini-glyph,#hud[data-state="idle"] .arc-fusion-core,#hud[data-state="thinking"] .arc-fusion-core{ animation:none !important; } .support-panel{ animation:none; } }
+
+  /* ===== V2: LIQUID GLASS (Isha AI by Shù Vrô) ===== */
+  body::before, body::after{ content:""; position:fixed; border-radius:50%; pointer-events:none; z-index:0; }
+  body::before{ width:460px; height:460px; top:-150px; left:-120px; filter:blur(70px); opacity:.5;
+    background:radial-gradient(circle, rgba(255,45,141,.42) 0%, rgba(255,23,68,.14) 55%, transparent 72%);
+    animation:ishaDrift 14s ease-in-out infinite alternate; }
+  body::after{ width:420px; height:420px; bottom:-160px; right:-120px; filter:blur(75px); opacity:.42;
+    background:radial-gradient(circle, rgba(255,179,0,.30) 0%, rgba(255,95,162,.12) 55%, transparent 72%);
+    animation:ishaDrift 18s ease-in-out infinite alternate-reverse; }
+  @keyframes ishaDrift{ to{ transform:translate(46px,30px) scale(1.08); } }
+  .header-bar,.control-dock,.status-pill,.support-panel,.support-link,.voice-lock-chip{
+    backdrop-filter:blur(24px) saturate(170%) !important;
+    -webkit-backdrop-filter:blur(24px) saturate(170%) !important;
+  }
+  .header-bar,.control-dock{
+    background:linear-gradient(135deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 42%, rgba(255,45,141,.13) 100%) !important;
+    border:1px solid rgba(255,255,255,.24) !important;
+    box-shadow:0 20px 48px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.06), 0 0 32px rgba(255,45,141,.14) !important;
+  }
+  .header-bar{ border-radius:24px; }
+  .control-dock{ border-radius:30px; }
+  .status-pill{ background:linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,45,141,.10)); border:1px solid rgba(255,255,255,.22); box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 8px 22px rgba(0,0,0,.35); }
+  .support-panel{ background:linear-gradient(150deg, rgba(255,255,255,.15) 0%, rgba(30,4,14,.92) 38%, rgba(12,2,5,.95) 100%) !important; border:1px solid rgba(255,255,255,.24) !important; box-shadow:0 26px 60px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.30), 0 0 40px rgba(255,45,141,.20) !important; }
+  .support-link{ background:linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); border:1px solid rgba(255,255,255,.18); box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
+  .hdr-btn,.support-close{ background:linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); border:1px solid rgba(255,255,255,.22); box-shadow:inset 0 1px 0 rgba(255,255,255,.22); }
+  .dock-btn{ border-radius:18px; }
+  .dock-btn:hover{ background:linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,45,141,.10)); }
+  .arc-fusion-core::after{ content:""; position:absolute; top:13px; left:24px; width:54px; height:30px; border-radius:50%;
+    background:radial-gradient(ellipse, rgba(255,255,255,.72), transparent 70%); transform:rotate(-18deg); z-index:13; pointer-events:none; }
+  .center-mic-btn{ box-shadow:0 0 34px rgba(255,45,141,.95), 0 10px 24px rgba(0,0,0,.55), inset 0 2px 6px rgba(255,255,255,.35), inset 0 -6px 14px rgba(0,0,0,.28); }
+  .orb-caption{ background:rgba(10,1,4,.38); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:7px 16px; border-radius:999px; border:1px solid rgba(255,255,255,.12); }
+  .voice-lock-chip{ position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:20;
+    display:flex; align-items:center; gap:7px; padding:8px 15px; border-radius:999px; white-space:nowrap;
+    font-family:var(--font-mono); font-size:.58rem; font-weight:800; letter-spacing:.20em; text-transform:uppercase; color:var(--isha-gold);
+    background:linear-gradient(135deg, rgba(255,210,122,.20), rgba(255,45,141,.14));
+    border:1px solid rgba(255,210,122,.55); box-shadow:0 10px 28px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.28), 0 0 22px rgba(255,179,0,.25); }
+  .voice-lock-chip svg{ width:13px; height:13px; fill:currentColor; flex:none; }
+  .voice-lock-chip[hidden]{ display:none !important; }
+  @media (max-width:380px){ .voice-lock-chip{ font-size:.50rem; letter-spacing:.14em; padding:7px 11px; } }
+  @media (prefers-reduced-motion: reduce){ body::before,body::after{ animation:none !important; } }
+
+  /* ===== V3: social activity chip + fixes (Isha AI by Shù Vrô) ===== */
+  .social-activity-chip{ position:absolute; top:52px; left:50%; transform:translateX(-50%); z-index:20;
+    display:flex; align-items:center; gap:8px; max-width:92%; padding:8px 15px; border-radius:999px;
+    font-size:.62rem; font-weight:700; letter-spacing:.06em; color:#ffe3ef; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    background:linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,45,141,.14));
+    border:1px solid rgba(255,95,162,.5); box-shadow:0 10px 28px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25), 0 0 22px rgba(255,45,141,.22);
+    backdrop-filter:blur(22px) saturate(170%); -webkit-backdrop-filter:blur(22px) saturate(170%);
+    animation:ishaSheetUp .3s cubic-bezier(.2,.9,.3,1); }
+  .social-activity-chip[hidden]{ display:none !important; }
+  .social-activity-chip svg{ width:14px; height:14px; flex:none; fill:#ffb3c9; }
+  @media (max-width:380px){ .social-activity-chip{ top:48px; font-size:.56rem; } }
+
+  /* ===== V4: long-task progress + notify (Isha AI by Shù Vrô) ===== */
+  .task-progress-chip{ position:fixed; left:50%; bottom:calc(112px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%);
+    width:min(430px, calc(100vw - 32px)); z-index:30; padding:12px 16px 13px; border-radius:20px; pointer-events:none;
+    background:linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,45,141,.12));
+    border:1px solid rgba(255,255,255,.24);
+    box-shadow:0 16px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.30), 0 0 28px rgba(255,45,141,.18);
+    backdrop-filter:blur(24px) saturate(170%); -webkit-backdrop-filter:blur(24px) saturate(170%);
+    animation:ishaSheetUp .3s cubic-bezier(.2,.9,.3,1); }
+  .task-progress-chip[hidden]{ display:none !important; }
+  .task-progress-meta{ display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    font-family:var(--font-mono); font-size:.66rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#ffe3ef; }
+  .task-progress-meta #task-progress-count{ color:var(--isha-gold); flex:none; }
+  .task-progress-track{ margin-top:9px; height:7px; border-radius:999px; background:rgba(255,255,255,.14); overflow:hidden; box-shadow:inset 0 1px 3px rgba(0,0,0,.45); }
+  .task-progress-bar{ height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,#ff1744,#ff2d8d 55%,#ffb300);
+    box-shadow:0 0 12px rgba(255,45,141,.75); transition:width .45s cubic-bezier(.2,.9,.3,1); }
+  @media (prefers-reduced-motion: reduce){ .task-progress-chip,.social-activity-chip{ animation:none; } .task-progress-bar{ transition:none; } }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div id="hud" data-state="idle">
+  <!-- 1. Sleek Redesigned HUD Header -->
+  <header class="header-bar gpu">
+    <div class="brand-area" id="core-mark-btn" title="View Chat History" tabindex="0" role="button" aria-label="Isha AI — open chat history">
+      <div class="reactor-mini-glyph"></div>
+      <div class="brand-text-col">
+        <span class="brand-title">ISHA AI</span>
+        <span class="brand-sub">BY SHÙ VRÔ</span>
+      </div>
+    </div>
+
+    <div class="status-pill" id="status-chip">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text">ONLINE</span>
+    </div>
+
+    <div class="header-actions">
+      <!-- Hidden clock element preserves JS timer callbacks without visual clutter -->
+      <div id="live-clock" style="display: none;"></div>
+      <button class="hdr-btn" id="hdr-support-btn" type="button" title="Support Center" aria-label="Open support center" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2v2zm2.1-7.4c-.6.5-1.1.9-1.1 1.9h-2c0-1.6.4-2.3 1.4-3.2.6-.5 1-.9 1-1.7 0-.8-.5-1.4-1.5-1.4-1.1 0-1.9.8-2 2H8.9c.1-2.2 1.8-3.7 4-3.7 2.1 0 3.6 1.4 3.6 3.2 0 1.4-.7 2.2-1.4 2.9z"/></svg>
+      </button>
+      <button type="button" class="hdr-btn" id="hdr-settings-btn" title="Settings">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. Massive Upgraded Stark Arc Reactor Core (Center Stage) -->
+  <main class="orb-center-stage">
+    <div class="social-activity-chip" id="social-activity-chip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg><span id="social-activity-text"></span></div>
+    <div class="task-progress-chip" id="task-progress-chip" hidden role="status" aria-live="polite">
+      <div class="task-progress-meta"><span id="task-progress-label">Working…</span><span id="task-progress-count"></span></div>
+      <div class="task-progress-track"><div class="task-progress-bar" id="task-progress-bar"></div></div>
+    </div>
+    <div class="voice-lock-chip" id="voice-lock-chip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></svg><span>Admin voice only — waiting for you</span></div>
+    <div class="reactor-housing gpu" id="reactor-assembly" tabindex="0" role="button" aria-label="Isha AI core — tap to speak">
+      <!-- High-Precision SVG Mechanical Rings -->
+      <svg class="reactor-svg-rings" viewBox="0 0 330 330">
+        <!-- Ring 1: Caliper Brackets -->
+        <g class="ring-calipers">
+          <circle cx="165" cy="165" r="158" fill="none" stroke="#ff1744" stroke-width="1.5" stroke-dasharray="2 10" opacity="0.45"/>
+          <circle cx="165" cy="165" r="150" fill="none" stroke="#ff5252" stroke-width="1" stroke-dasharray="24 14 6 14" opacity="0.55"/>
+          <!-- Cardinal Tick Marks -->
+          <line x1="165" y1="5" x2="165" y2="18" stroke="#ff1744" stroke-width="2.5"/>
+          <line x1="165" y1="312" x2="165" y2="325" stroke="#ff1744" stroke-width="2.5"/>
+          <line x1="5" y1="165" x2="18" y2="165" stroke="#ff1744" stroke-width="2.5"/>
+          <line x1="312" y1="165" x2="325" y2="165" stroke="#ff1744" stroke-width="2.5"/>
+        </g>
+
+        <!-- Ring 2: 10 Palladium Energy Coils -->
+        <g class="ring-coils">
+          <circle cx="165" cy="165" r="132" fill="none" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="16 12" opacity="0.4"/>
+          <rect x="160" y="36" width="10" height="14" rx="2" fill="#ff1744" opacity="0.9"/>
+          <rect x="238" y="62" width="10" height="14" rx="2" fill="#ff5252" opacity="0.8" transform="rotate(36 243 69)"/>
+          <rect x="282" y="132" width="10" height="14" rx="2" fill="#ff1744" opacity="0.9" transform="rotate(72 287 139)"/>
+          <rect x="268" y="212" width="10" height="14" rx="2" fill="#ff5252" opacity="0.8" transform="rotate(108 273 219)"/>
+          <rect x="202" y="270" width="10" height="14" rx="2" fill="#ff1744" opacity="0.9" transform="rotate(144 207 277)"/>
+          <rect x="120" y="270" width="10" height="14" rx="2" fill="#ff5252" opacity="0.8" transform="rotate(180 125 277)"/>
+          <rect x="54" y="212" width="10" height="14" rx="2" fill="#ff1744" opacity="0.9" transform="rotate(216 59 219)"/>
+          <rect x="40" y="132" width="10" height="14" rx="2" fill="#ff5252" opacity="0.8" transform="rotate(252 45 139)"/>
+          <rect x="84" y="62" width="10" height="14" rx="2" fill="#ff1744" opacity="0.9" transform="rotate(288 89 69)"/>
+        </g>
+
+        <!-- Ring 3: Fine Inner Dashed Track -->
+        <g class="ring-inner-track">
+          <circle cx="165" cy="165" r="108" fill="none" stroke="#ff1744" stroke-width="2" stroke-dasharray="4 6" opacity="0.75"/>
+          <circle cx="165" cy="165" r="100" fill="none" stroke="#ffb300" stroke-width="1" stroke-dasharray="1 8" opacity="0.5"/>
+        </g>
+      </svg>
+
+      <!-- Outer Plasma Bloom -->
+      <div class="arc-plasma-bloom" id="arc-plasma-bloom"></div>
+
+      <!-- Multi-Layer Fusion Core -->
+      <div class="arc-fusion-core gpu" id="arc-core">
+        <!-- 8 Radial Caliper Magnetic Vents -->
+        <div class="caliper-vent cv-1"></div>
+        <div class="caliper-vent cv-2"></div>
+        <div class="caliper-vent cv-3"></div>
+        <div class="caliper-vent cv-4"></div>
+        <div class="caliper-vent cv-5"></div>
+        <div class="caliper-vent cv-6"></div>
+        <div class="caliper-vent cv-7"></div>
+        <div class="caliper-vent cv-8"></div>
+
+        <!-- Central Hyper-Dense Plasma Star -->
+        <div class="arc-nucleus" id="arc-nucleus"></div>
+      </div>
+    </div>
+
+    <!-- Dynamic Status Subtitle in Monospace -->
+    <div class="orb-caption" id="orb-caption">ISHA ONLINE • TAP TO SPEAK</div>
+  </main>
+
+  <!-- 3. Redesigned Control Dock (No Chat Section) -->
+  <footer style="width: 100%;">
+    <nav class="control-dock gpu">
+      <!-- Active / Sleep Toggle -->
+      <button type="button" class="dock-btn" id="btn-power" title="Sleep / Wake">
+        <svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A7.92 7.92 0 0 1 20 12c0 4.42-3.58 8-8 8s-8-3.58-8-8c0-2.45 1.12-4.64 2.89-6.09L5.47 4.49A9.957 9.957 0 0 0 2 12c0 5.52 4.48 10 10 10s10-4.48 10-10c0-2.76-1.12-5.26-2.93-7.07l-.24-.76z"/></svg>
+        <span class="dock-label" id="label-power">Active</span>
+      </button>
+
+      <!-- Vision Toggle -->
+      <button type="button" class="dock-btn" id="btn-vision" title="Screen Vision">
+        <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+        <span class="dock-label" id="label-vision">Vision</span>
+      </button>
+
+      <!-- Central Elevated Mic Button -->
+      <button type="button" class="center-mic-btn gpu" id="btn-mic" title="Voice Input">
+        <svg id="mic-icon" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+      </button>
+
+      <!-- Logs / History -->
+      <button type="button" class="dock-btn" id="btn-history" title="Chat History">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-2-4H7v-2h10v2zm0-4H7V9h10v2z"/></svg>
+        <span class="dock-label">History</span>
+      </button>
+
+      <!-- Settings / Config -->
+      <button type="button" class="dock-btn" id="btn-settings-bottom" title="Settings">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <span class="dock-label">Config</span>
+      </button>
+    </nav>
+    <div class="credit-line">Isha AI BY Shù Vrô</div>
+  </footer>
+
+  <!-- Isha AI Support Center sheet -->
+  <div class="support-sheet" id="support-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="support-title">
+    <div class="support-backdrop" data-close-support></div>
+    <div class="support-panel">
+      <div class="support-head">
+        <div>
+          <div class="support-kicker">Isha AI by Shù Vrô</div>
+          <div class="support-title" id="support-title">Support Center</div>
+          <div class="support-sub">Need a hand? Reach Shù Vrô on any platform below.</div>
+        </div>
+        <button class="support-close" id="support-close-btn" type="button" aria-label="Close support center">&times;</button>
+      </div>
+      <div class="support-links">
+      <a class="support-link telegram" data-support-url href="https://t.me/Shuvrojr07" target="_blank" rel="noopener noreferrer" aria-label="Telegram Support Center, at Shuvrojr07">
+        <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></span>
+        <span class="support-txt"><strong>Telegram Support Center</strong><small>@Shuvrojr07</small></span>
+        <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="support-link facebook" data-support-url href="https://www.facebook.com/shuvromridha77" target="_blank" rel="noopener noreferrer" aria-label="Facebook Support Center, shuvromridha77">
+        <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.8c0-.9.3-1.6 1.6-1.6h1.6V3.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.6H8.1V13h2.7v8h2.7z"/></svg></span>
+        <span class="support-txt"><strong>Facebook Support Center</strong><small>facebook.com/shuvromridha77</small></span>
+        <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="support-link tiktok" data-support-url href="https://www.tiktok.com/@shuvromridha07" target="_blank" rel="noopener noreferrer" aria-label="TikTok, at shuvromridha07">
+        <span class="support-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V4h-6z"/></svg></span>
+        <span class="support-txt"><strong>TikTok</strong><small>@shuvromridha07</small></span>
+        <span class="support-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      </div>
+      <div class="support-foot">Isha AI BY Shù Vrô</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // Isha AI: the native app injects its bridge as `JarvisBridge`. Expose it
+  // under the new Isha name too (read-only alias) without breaking the old one.
+  try {
+    Object.defineProperty(window, 'IshaBridge', {
+      configurable: true,
+      get: function() { return window.JarvisBridge || null; }
+    });
+  } catch (e) { /* alias is best-effort only */ }
+  function nativeBridge() {
+    return (typeof window !== 'undefined' && window.JarvisBridge) || null;
+  }
+
+  const hud = document.getElementById('hud');
+  const arcCore = document.getElementById('arc-core');
+  const arcNucleus = document.getElementById('arc-nucleus');
+  const reactorAssembly = document.getElementById('reactor-assembly');
+  const statusText = document.getElementById('status-text');
+  const liveClock = document.getElementById('live-clock');
+  const orbCaption = document.getElementById('orb-caption');
+
+  const btnMic = document.getElementById('btn-mic');
+  const btnPower = document.getElementById('btn-power');
+  const labelPower = document.getElementById('label-power');
+  const btnVision = document.getElementById('btn-vision');
+  const labelVision = document.getElementById('label-vision');
+  const btnHistory = document.getElementById('btn-history');
+  const btnSettingsBottom = document.getElementById('btn-settings-bottom');
+
+  let currentState = 'idle';
+
+  // (Clock is rendered once, by renderLocalClock below — a second timer here
+  //  used to overwrite the format every second and make the time flicker.)
+
+  // State Handler (OrbHelper calls window.setOrbState)
+  window.setOrbState = function(state, audioLevel) {
+    if (!state) return;
+    const s = state.toLowerCase();
+    currentState = s;
+    hud.dataset.state = s;
+
+    switch(s) {
+      case 'listening':
+        statusText.textContent = "LISTENING";
+        orbCaption.textContent = "TRANSCRIBING VOICE INPUT...";
+        orbCaption.style.color = "#ff8a9e";
+        setMicPulse(Number.isFinite(+audioLevel) ? +audioLevel : 0.3);
+        break;
+      case 'thinking':
+        statusText.textContent = "ANALYZING";
+        orbCaption.textContent = "PROCESSING REQUEST...";
+        orbCaption.style.color = "#ffb300";
+        if (arcCore) arcCore.style.transform = '';
+        break;
+      case 'speaking':
+        statusText.textContent = "TRANSMITTING";
+        orbCaption.textContent = "ISHA SPEAKING...";
+        orbCaption.style.color = "#ff5252";
+        setSpeechPulse(Number.isFinite(+audioLevel) ? +audioLevel : 0.4);
+        break;
+      case 'idle':
+      default:
+        statusText.textContent = "ONLINE";
+        orbCaption.textContent = "ISHA ONLINE • TAP TO SPEAK";
+        orbCaption.style.color = "var(--text-muted)";
+        if (arcCore) arcCore.style.transform = '';
+        if (arcNucleus) arcNucleus.style.transform = '';
+        break;
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false && statusText) {
+      statusText.textContent = 'OFFLINE';
+    }
+  };
+  window.updateState = window.setOrbState;
+
+  function setMicPulse(level) {
+    level = Math.min(1, Math.max(0, Number(level) || 0));
+    if (!arcCore) return;
+    const scale = 1.0 + Math.min(level * 0.42, 0.38);
+    arcCore.style.transform = `scale(${scale})`;
+    if (arcNucleus) {
+      const nScale = 1.0 + Math.min(level * 0.5, 0.45);
+      arcNucleus.style.transform = `scale(${nScale})`;
+    }
+    const glow = Math.min(30 + level * 75, 95);
+    arcCore.style.boxShadow = `0 0 ${glow}px rgba(255, 23, 68, 0.98), 0 0 ${glow * 2}px rgba(255, 42, 75, 0.6)`;
+  }
+
+  function setSpeechPulse(level) {
+    level = Math.min(1, Math.max(0, Number(level) || 0));
+    if (!arcCore) return;
+    const scale = 1.0 + Math.min(level * 0.38, 0.32);
+    arcCore.style.transform = `scale(${scale})`;
+    if (arcNucleus) {
+      const nScale = 1.0 + Math.min(level * 0.4, 0.35);
+      arcNucleus.style.transform = `scale(${nScale})`;
+    }
+    const glow = Math.min(25 + level * 65, 85);
+    arcCore.style.boxShadow = `0 0 ${glow}px rgba(255, 82, 82, 0.98), 0 0 ${glow * 1.8}px rgba(255, 23, 68, 0.55)`;
+  }
+
+  window.setAudioLevel = function(level) {
+    level = Math.min(1, Math.max(0, Number(level) || 0));
+    if (currentState === 'listening') {
+      setMicPulse(level);
+    } else if (currentState === 'speaking') {
+      setSpeechPulse(level);
+    }
+  };
+
+  window.setAudioFrequency = function(amp, pitchHz, bass, mid, high) {
+    if (currentState === 'speaking' && arcCore) {
+      const scale = 1.0 + Math.min(bass * 0.28 + mid * 0.16, 0.35);
+      arcCore.style.transform = `scale(${scale})`;
+    }
+  };
+
+  window.setConnectionStatus = function(status) {
+    if (!status || !statusText) return;
+    var up = String(status).toUpperCase();
+    if (up === 'OFFLINE' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+      statusText.textContent = 'OFFLINE';
+      return;
+    }
+    if (voiceLockEnabledHud && !voiceVerifiedHud) {
+      statusText.textContent = 'ADMIN LOCK';
+      return;
+    }
+    statusText.textContent = up;
+  };
+  window.updateConnectionStatus = window.setConnectionStatus;
+
+  function renderLocalClock() {
+    if (!liveClock || document.hidden) return;
+    const now = new Date();
+    let hours = now.getHours();
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    liveClock.textContent = `${hours}:${minutes} ${ampm}`;
+  }
+  renderLocalClock();
+  setInterval(renderLocalClock, 1000);
+
+  window.setLiveTime = function(t) {
+    renderLocalClock();
+  };
+  window.updateLiveTime = window.setLiveTime;
+
+  window.setPowerState = function(isOn) {
+    if (isOn) {
+      btnPower.classList.add('btn-active');
+      labelPower.textContent = "Active";
+      labelPower.style.color = "#ff8a9e";
+    } else {
+      btnPower.classList.remove('btn-active');
+      labelPower.textContent = "Sleep";
+      labelPower.style.color = "var(--text-muted)";
+    }
+  };
+  window.updatePowerState = window.setPowerState;
+
+  window.setMicMuted = function(isMuted) {
+    if (isMuted) {
+      btnMic.style.background = "#550a14";
+      btnMic.style.boxShadow = "0 0 10px rgba(255,23,68,0.3)";
+    } else {
+      btnMic.style.background = "radial-gradient(circle at 40% 40%, #ff8fb8 0%, #ff2d8d 48%, #ff1744 78%, #8f0030 100%)";
+      btnMic.style.boxShadow = "0 0 26px rgba(255, 23, 68, 0.9), 0 6px 18px rgba(0, 0, 0, 0.6)";
+    }
+  };
+  window.updateMicMuted = window.setMicMuted;
+
+  window.setScreenShareState = function(isSharing) {
+    if (isSharing) {
+      btnVision.classList.add('btn-active');
+      labelVision.textContent = "Vision On";
+      labelVision.style.color = "#ff1744";
+    } else {
+      btnVision.classList.remove('btn-active');
+      labelVision.textContent = "Vision";
+      labelVision.style.color = "var(--text-muted)";
+    }
+  };
+  window.updateScreenShareState = window.setScreenShareState;
+
+  // Stubs for OrbHelper chat methods so no errors are thrown while chat section is removed
+  window.updateLiveUserTranscript = function() {};
+  window.updateLiveAssistantResponse = function() {};
+  window.finalizeLiveTurn = function() {};
+  window.syncChatTurns = function() {};
+
+  // Interactive Click Handlers (Connecting to Native Android Bridge)
+  reactorAssembly.addEventListener('click', function() {
+    if (window.JarvisBridge && window.JarvisBridge.onOrbClicked) {
+      window.JarvisBridge.onOrbClicked();
+    }
+  });
+
+  btnMic.addEventListener('click', function() {
+    if (window.JarvisBridge && window.JarvisBridge.onMicClicked) {
+      window.JarvisBridge.onMicClicked();
+    }
+  });
+
+  btnPower.addEventListener('click', function() {
+    if (window.JarvisBridge && window.JarvisBridge.onPowerClicked) {
+      window.JarvisBridge.onPowerClicked();
+    }
+  });
+
+  btnVision.addEventListener('click', function() {
+    if (window.JarvisBridge && window.JarvisBridge.onScreenShareClicked) {
+      window.JarvisBridge.onScreenShareClicked();
+    }
+  });
+
+  btnHistory.addEventListener('click', function() {
+    if (window.JarvisBridge && window.JarvisBridge.onHistoryClicked) {
+      window.JarvisBridge.onHistoryClicked();
+    }
+  });
+
+  const coreMark = document.getElementById('core-mark-btn');
+  if (coreMark) {
+    coreMark.addEventListener('click', function() {
+      if (window.JarvisBridge && window.JarvisBridge.onHistoryClicked) {
+        window.JarvisBridge.onHistoryClicked();
+      }
+    });
+  }
+
+  // Keyboard support: Enter/Space activates the core and brand like a tap.
+  [reactorAssembly, coreMark].forEach(function(el) {
+    if (!el) return;
+    el.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        el.click();
+      }
+    });
+  });
+
+  function openSettings() {
+    if (window.JarvisBridge && window.JarvisBridge.onSettingsClicked) {
+      window.JarvisBridge.onSettingsClicked();
+    }
+  }
+
+  const hdrSettings = document.getElementById('hdr-settings-btn');
+  if (hdrSettings) hdrSettings.addEventListener('click', openSettings);
+  if (btnSettingsBottom) btnSettingsBottom.addEventListener('click', openSettings);
+
+  // ---- Isha AI Support Center ----
+  var supportSheet = document.getElementById('support-sheet');
+  var supportBtn = document.getElementById('hdr-support-btn');
+  var supportCloseBtn = document.getElementById('support-close-btn');
+  function openSupport() {
+    if (!supportSheet) return;
+    supportSheet.hidden = false;
+    if (supportBtn) supportBtn.setAttribute('aria-expanded', 'true');
+    if (supportCloseBtn) supportCloseBtn.focus();
+  }
+  function closeSupport() {
+    if (!supportSheet) return;
+    supportSheet.hidden = true;
+    if (supportBtn) {
+      supportBtn.setAttribute('aria-expanded', 'false');
+      supportBtn.focus();
+    }
+  }
+  if (supportBtn) supportBtn.addEventListener('click', openSupport);
+  if (supportCloseBtn) supportCloseBtn.addEventListener('click', closeSupport);
+  if (supportSheet) {
+    supportSheet.querySelectorAll('[data-close-support]').forEach(function(el) {
+      el.addEventListener('click', closeSupport);
+    });
+    supportSheet.querySelectorAll('a[data-support-url]').forEach(function(link) {
+      link.addEventListener('click', function(ev) {
+        var bridge = nativeBridge();
+        var opener = bridge && (bridge.openUrl || bridge.openExternalUrl || bridge.launchUrl);
+        if (opener) {
+          ev.preventDefault();
+          try { opener.call(bridge, link.href); } catch (err) { window.open(link.href, '_blank', 'noopener'); }
+        }
+        // Otherwise the normal <a target="_blank"> behaviour opens the link.
+      });
+    });
+  }
+  document.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Escape' && supportSheet && !supportSheet.hidden) closeSupport();
+  });
+
+  window.IshaSupport = { open: openSupport, close: closeSupport };
+
+  // ---- Isha AI: connection stability (page layer) ----
+  // The native live connection is owned by the app; this page layer keeps the
+  // status honest (offline detection), asks the system to keep the screen on
+  // while Isha is visible (best-effort Wake Lock), and restores status on return.
+  var voiceLockChip = document.getElementById('voice-lock-chip');
+  var voiceLockEnabledHud = false;
+  var voiceVerifiedHud = false;
+
+  function refreshNetStatus() {
+    if (!statusText) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      statusText.textContent = 'OFFLINE';
+    } else if (currentState === 'idle') {
+      statusText.textContent = (voiceLockEnabledHud && !voiceVerifiedHud) ? 'ADMIN LOCK' : 'ONLINE';
+    }
+  }
+  window.addEventListener('online', refreshNetStatus);
+  window.addEventListener('offline', refreshNetStatus);
+
+  var ishaWakeLock = null;
+  function requestIshaWakeLock() {
+    try {
+      if (document.hidden || !navigator.wakeLock || ishaWakeLock || keepAwakeEnabledHud === false) return;
+      navigator.wakeLock.request('screen').then(function(sentinel) {
+        ishaWakeLock = sentinel;
+        sentinel.addEventListener('release', function() { ishaWakeLock = null; });
+      }).catch(function() { /* unsupported/denied — stay silent, never break the page */ });
+    } catch (e) { /* no Wake Lock API in this WebView — fine */ }
+  }
+  function releaseIshaWakeLock() {
+    if (ishaWakeLock) {
+      try { ishaWakeLock.release(); } catch (e) {}
+      ishaWakeLock = null;
+    }
+  }
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) { releaseIshaWakeLock(); }
+    else { refreshNetStatus(); renderLocalClock(); requestIshaWakeLock(); }
+  });
+
+  // ---- Isha AI: Admin Voice Lock indicator (native hook) ----
+  // The compiled app does not call this yet; it is the ready-made hook the
+  // native build uses (see NATIVE-PATCH.md) — and harmless until then.
+  window.setVoiceLockState = function(enabled, verified) {
+    voiceLockEnabledHud = !!enabled;
+    if (verified !== undefined) voiceVerifiedHud = !!verified;
+    if (voiceLockChip) voiceLockChip.hidden = !voiceLockEnabledHud;
+    if (voiceLockEnabledHud && !voiceVerifiedHud) {
+      if (statusText) statusText.textContent = 'ADMIN LOCK';
+      if (orbCaption) orbCaption.textContent = 'WAITING FOR ADMIN VOICE...';
+    } else if (currentState === 'idle') {
+      window.setOrbState('idle', 0);
+    }
+  };
+  window.setAdminVoiceVerified = function(v) {
+    window.setVoiceLockState(voiceLockEnabledHud, !!v);
+  };
+  window.IshaVoiceLock = {
+    setState: window.setVoiceLockState,
+    setVerified: window.setAdminVoiceVerified
+  };
+
+  // ---- Isha AI: social activity chip (native hook) ----
+  var socialChip = document.getElementById('social-activity-chip');
+  var socialChipText = document.getElementById('social-activity-text');
+  var socialChipTimer = null;
+  window.setSocialActivity = function(text) {
+    if (!socialChip || !socialChipText || !text) return;
+    socialChipText.textContent = String(text);
+    socialChip.hidden = false;
+    if (socialChipTimer) clearTimeout(socialChipTimer);
+    socialChipTimer = setTimeout(function() { socialChip.hidden = true; }, 6000);
+  };
+  window.IshaSocial = { notify: window.setSocialActivity };
+
+  // ---- Isha AI V4: notification announcer, long-task progress, power hooks ----
+  var keepAwakeEnabledHud = true;
+  var notifyAlertTimer = null;
+  window.setNotificationAlert = function(title, body) {
+    var t = title ? String(title) : '';
+    var b = body ? String(body) : '';
+    var msg = (t && b) ? (t + ' — ' + b) : (t || b);
+    if (!msg) return;
+    window.setSocialActivity(msg);
+    if (notifyAlertTimer) clearTimeout(notifyAlertTimer);
+    notifyAlertTimer = setTimeout(function() { if (socialChip) socialChip.hidden = true; }, 8000);
+  };
+  window.IshaNotify = { alert: window.setNotificationAlert };
+
+  var taskChip = document.getElementById('task-progress-chip');
+  var taskLabel = document.getElementById('task-progress-label');
+  var taskCount = document.getElementById('task-progress-count');
+  var taskBar = document.getElementById('task-progress-bar');
+  window.setTaskProgress = function(step, total, label) {
+    if (!taskChip) return;
+    var s = Number(step) || 0;
+    var t = Number(total) || 0;
+    if (label && taskLabel) taskLabel.textContent = String(label);
+    if (taskCount) taskCount.textContent = t > 0 ? (s + '/' + t) : '';
+    if (taskBar) taskBar.style.width = (t > 0 ? Math.min(100, Math.max(0, (s / t) * 100)) : 0) + '%';
+    taskChip.hidden = false;
+  };
+  window.clearTaskProgress = function() { if (taskChip) taskChip.hidden = true; };
+  window.IshaTasks = {
+    progress: window.setTaskProgress,
+    clear: window.clearTaskProgress,
+    done: function() { window.clearTaskProgress(); }
+  };
+
+  window.setKeepAwake = function(enabled) {
+    keepAwakeEnabledHud = enabled !== false;
+    if (keepAwakeEnabledHud) requestIshaWakeLock(); else releaseIshaWakeLock();
+  };
+  window.setIshaAlive = function(alive) {
+    if (!statusText) return;
+    if (alive === false) {
+      if (currentState === 'idle') statusText.textContent = 'PAUSED';
+    } else {
+      refreshNetStatus();
+    }
+  };
+  window.IshaPower = {
+    setKeepAwake: window.setKeepAwake,
+    setAlive: window.setIshaAlive
+  };
+
+  window.setOrbState('idle', 0);
+  refreshNetStatus();
+  requestIshaWakeLock();
+})();
+</script>
+</body>
+</html>
