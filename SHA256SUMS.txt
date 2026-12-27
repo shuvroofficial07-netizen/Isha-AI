@@ -1,4 +1,4 @@
-44cf889c066b6dce282792a70347fd030582eac950f4fcdf104b83f7d80de88d  IshaAI-Final-UI.zip
+5facc8e4058c558318f7bdcfa59fc374cb374480221075007870d6232359067e  IshaAI-Final-UI.zip
 65709e02f3e2026ec44606ebd02edfeb7f0af236194ccde6f6dad28ae8052b42  extracted-app/assets/ghost-avatar-v2.html
 741914829cfba3b7f1d30e5fdb9f98b97d59f1d3e77f9e7f14554e28fc47d899  extracted-app/assets/hud/help.html
 9aef2f9dbe0a624cec773b3ee9c6a4d6c96ddaedb34bf20a5d9b516c66a2d111  extracted-app/assets/hud/index.html
@@ -21,7 +21,7 @@ e071b74d2005dc6306f3de8ea37580cdbf242945a5945082d9720319a8f32c70  extracted-app/
 59a0a0cbba27e2d83eb79aeaf41eeb60d8a9434b5458624e2948a6363c6647db  extracted-app/assets/overlay-toys/square.html
 b0915df017dfd51dc9c6393ed0334cc66f42029c4ac89fba7cfab20ea45a1280  extracted-app/assets/overlay-toys/star.html
 d415efa1f87418d5301bbac2b96d0b520b9af6be655e25e1b5ddca990f72b6d2  extracted-app/assets/overlay-toys/triangle.html
-ff7fd41e51e9f845a14af4180e7582f735fba0c5207e93bcb4a3ddb2b4e249ef  extracted-app/assets/settings/settings.html
+3f985d08acdcdf53e3531f9aca8274b838642f06664519e198be5d31f0b38124  extracted-app/assets/settings/settings.html
 9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2  extracted-app/assets/three.min.js
 70756599f2a4838a3678302841bcf4c4285e582a98eceffed7bc0bf9a7823cac  extracted-app/assets/hud/fonts/dancing-script-700.woff2
 1aa4e208cd5f136f6bbf5600681cfd1401d6bdd0ab75081c128f4d795f5f8c38  extracted-app/assets/hud/fonts/great-vibes-400.woff2

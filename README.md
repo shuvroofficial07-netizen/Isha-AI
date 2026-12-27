@@ -252,3 +252,6 @@ existing notification → Gemini → RemoteInput pipeline:
   `wa_auto_reply_enabled`, `wa_universal_platforms`), so the toggles actually
   drive the native engine.
 - Version 2.3.0 (code 230); single arm64 APK as always.
+- Settings → System Permissions now has a **Notification access** row
+  (`requestPerm('listener')`) that opens Android's Notification Listener
+  settings — the one-time grant the universal auto-reply needs.
