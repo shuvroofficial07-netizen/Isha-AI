@@ -126,7 +126,11 @@ def main() -> int:
         return 1
     print("Audit passed: structure, JS syntax, branding/support links all clean.")
 
-    payload_files = html_files + [ASSETS / "three.min.js"]
+    hud_assets = sorted(
+        p for p in (ASSETS / "hud").rglob("*")
+        if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png", ".woff2", ".woff", ".ttf"}
+    )
+    payload_files = html_files + [ASSETS / "three.min.js"] + hud_assets
     manifest_entries = []
     file_bytes: dict[str, bytes] = {}
     for p in payload_files:
