@@ -672,7 +672,7 @@
     <svg fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
   </button>
   <div class="header-title">Settings</div>
-  <button type="button" class="save-pill-btn" onclick="saveAll()">SAVE</button>
+  <button type="button" class="save-pill-btn" onclick="saveAll()">সেভ করো</button>
 </header>
 
 <div class="container">
@@ -693,7 +693,7 @@
       <div class="section-icon">
         <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
       </div>
-      <div class="section-title">Gemini Live Connection</div>
+      <div class="section-title">লাইভ সংযোগ · Gemini Live</div>
     </div>
     <div class="card">
       <label class="field-label">Gemini API Key</label>
@@ -728,7 +728,7 @@
       <div class="section-icon">
         <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v5M8 23h8"/></svg>
       </div>
-      <div class="section-title">Voice &amp; Personality</div>
+      <div class="section-title">ভয়েস ও ব্যক্তিত্ব · Voice &amp; Personality</div>
     </div>
     <div class="card">
       <label class="field-label">Voice Timbre</label>
@@ -766,10 +766,10 @@
       <div class="section-icon">
         <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
       </div>
-      <div class="section-title">Spoken Language Core</div>
+      <div class="section-title">কথোপকথনের ভাষা · Spoken Language Core</div>
     </div>
     <div class="card">
-      <label class="field-label">Conversation Language</label>
+      <label class="field-label">কথোপকথনের ভাষা</label>
       <select class="select-input" id="languageSelect">
         <option value="Auto (All Indian Languages)">Auto (All Indian Languages - Smart Switch)</option>
         <option value="English">English (Indian / Global)</option>
@@ -777,7 +777,7 @@
         <option value="Hinglish">Hinglish (Hindi + English)</option>
         <option value="Telugu">Telugu (తెలుగు / Telugish)</option>
         <option value="Tamil">Tamil (தமிழ் / Tanglish)</option>
-        <option value="Bengali">Bengali (বাংলা)</option>
+        <option value="Bengali" selected>বাংলা (Bengali) — ডিফল্ট</option>
         <option value="Marathi">Marathi (मराठी)</option>
         <option value="Bhojpuri">Bhojpuri / Bihari (भोजपुरी)</option>
         <option value="Punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
@@ -787,7 +787,58 @@
         <option value="Odia">Odia (ଓଡ଼ିଆ)</option>
         <option value="Urdu">Urdu (اردو)</option>
       </select>
-      <div class="field-hint">Select a specific Indian language to force Isha to talk ONLY in that language. Select Auto to dynamically mirror whatever language you speak.</div>
+      <div class="field-hint">ডিফল্ট: বাংলা — ইশা বাংলাতেই কথা বলবে। Auto দিলে তুমি যে ভাষায় বলবে, ইশা সেই ভাষায় উত্তর দেবে।</div>
+    </div>
+  </div>
+
+
+  <!-- 3b. ElevenLabs Natural Voice (V9) -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>
+      </div>
+      <div class="section-title">ইলেভেনল্যাবস ন্যাচারাল ভয়েস · ElevenLabs</div>
+    </div>
+    <div class="card">
+      <div class="switch-row">
+        <div class="switch-label-area">
+          <div class="switch-title">মানুষের মতো স্বাভাবিক কণ্ঠ ব্যবহার করো</div>
+          <div class="switch-subtitle">ElevenLabs দিয়ে ইশার কণ্ঠ হবে একদম মানুষের মতো — আবেগসহ। বন্ধ রাখলে ফোনের ডিফল্ট ভয়েস চলবে।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchUseElevenLabs" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">ElevenLabs API Key</label>
+        <div class="input-wrapper">
+          <input class="text-input" id="elevenApiKeyInput" placeholder="sk_... (তোমার ElevenLabs key)" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"/>
+        </div>
+        <div class="field-hint">তোমার key শুধু তোমার ফোনেই সংরক্ষিত থাকে। কখনো কারো সাথে শেয়ার করো না।</div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">Voice ID</label>
+        <div class="input-wrapper">
+          <input class="text-input" id="elevenVoiceIdInput" placeholder="যেমন: EXAVITQu4vr4xnSDxMaL" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"/>
+        </div>
+        <div class="field-hint">elevenlabs.io → Voices থেকে পছন্দের মেয়েলি কণ্ঠের Voice ID কপি করো।</div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label">মডেল</label>
+        <select class="select-input" id="elevenModelSelect">
+          <option value="eleven_multilingual_v2" selected>Multilingual v2 — বাংলা সাপোর্ট করে (সেরা)</option>
+          <option value="eleven_flash_v2_5">Flash v2.5 — সবচেয়ে দ্রুত</option>
+          <option value="eleven_turbo_v2_5">Turbo v2.5 — দ্রুত + ভালো মান</option>
+        </select>
+        <div class="field-hint">বাংলা কথার জন্য Multilingual v2 সেরা — ইশা বাংলায় স্বাভাবিকভাবে বলবে।</div>
+      </div>
+
+      <button type="button" class="save-pill-btn" onclick="saveAll()" style="margin-top:16px;">ভয়েস সেটিংস সেভ করো</button>
     </div>
   </div>
 
@@ -797,12 +848,12 @@
       <div class="section-icon">
         <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       </div>
-      <div class="section-title">Admin Voice Lock</div>
+      <div class="section-title">অ্যাডমিন ভয়েস লক · Admin Voice Lock</div>
     </div>
     <div class="card">
       <div class="voice-lock-head">
         <div>
-          <div class="switch-title">Only my voice controls Isha</div>
+          <div class="switch-title">শুধু আমার ভয়েসেই ইশা চলবে</div>
           <div class="switch-subtitle">Admin voice lock — Isha listens only to you. Other voices are ignored, and no command from them will run.</div>
         </div>
         <div class="voice-lock-status pending" id="voiceLockStatus" role="status">NOT SET UP</div>
@@ -810,7 +861,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Enforce owner voice biometrics</div>
+          <div class="switch-title">মালিকের ভয়েস বায়োমেট্রিক্স চালু রাখো</div>
           <div class="switch-subtitle">Commands and actions execute only when spoken by the verified admin.</div>
         </div>
         <label class="toggle-switch">
@@ -836,7 +887,7 @@
 
       <div class="switch-row v2-divider">
         <div class="switch-label-area">
-          <div class="switch-title">Wait for my voice first</div>
+          <div class="switch-title">প্রথমে আমার কথা শোনো</div>
           <div class="switch-subtitle">Isha won't start a conversation on her own. She speaks only after you speak — and only follows your commands.</div>
         </div>
         <label class="toggle-switch">
@@ -847,7 +898,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Emotional companion mode</div>
+          <div class="switch-title">ইমোশনাল সঙ্গী মোড</div>
           <div class="switch-subtitle">Real feeling, natural human-like words — Isha talks like someone who truly cares about you.</div>
         </div>
         <label class="toggle-switch">
@@ -858,7 +909,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Stable connection mode</div>
+          <div class="switch-title">স্থিতিশীল সংযোগ মোড</div>
           <div class="switch-subtitle">Keeps the live connection stable with auto-reconnect — it won't switch off on its own.</div>
         </div>
         <label class="toggle-switch">
@@ -875,12 +926,12 @@
       <div class="section-icon">
         <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
       </div>
-      <div class="section-title">Automations</div>
+      <div class="section-title">অটোমেশন · Automations</div>
     </div>
     <div class="card">
       <div class="switch-row">
         <div class="switch-label-area">
-          <div class="switch-title">YouTube Automation</div>
+          <div class="switch-title">YouTube অটোমেশন</div>
           <div class="switch-subtitle">Seamless song search, direct playback, and media control (zero API key required).</div>
         </div>
         <label class="toggle-switch">
@@ -891,7 +942,7 @@
 
       <div class="switch-row" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);">
         <div class="switch-label-area">
-          <div class="switch-title">Silent Execution Mode</div>
+          <div class="switch-title">নীরব মোড</div>
           <div class="switch-subtitle">Execute commands silently without talking or verbal commentary.</div>
         </div>
         <label class="toggle-switch">
@@ -908,10 +959,10 @@
       <div class="section-icon">
         <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </div>
-      <div class="section-title">Memory Core</div>
+      <div class="section-title">মেমরি কোর · Memory Core</div>
     </div>
     <div class="card">
-      <div class="switch-title">Persistent Neural Memory</div>
+      <div class="switch-title">স্থায়ী নিউরাল মেমরি</div>
       <div class="field-hint">Isha remembers your routine, favorite songs, contacts, and preferences across restarts.</div>
       <div style="display:flex; gap:10px; margin-top:12px;">
         <button type="button" class="card-action-btn secondary" style="margin-top:0; flex:1;" onclick="viewMemories()">VIEW MEMORIES</button>
@@ -926,7 +977,7 @@
       <div class="section-icon">
         <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
       </div>
-      <div class="section-title">System Permissions</div>
+      <div class="section-title">সিস্টেম অনুমতি · System Permissions</div>
     </div>
     <div class="card">
       <div class="perm-item">
@@ -989,12 +1040,12 @@
       <div class="section-icon">
         <svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
       </div>
-      <div class="section-title">Social Media Autopilot</div>
+      <div class="section-title">সোশ্যাল মিডিয়া অটোপাইলট · Social Media Autopilot</div>
     </div>
     <div class="card">
       <div class="switch-row">
         <div class="switch-label-area">
-          <div class="switch-title">Isha handles my social media — 24×7</div>
+          <div class="switch-title">ইশা আমার সোশ্যাল মিডিয়া সামলাবে — ২৪×৭</div>
           <div class="switch-subtitle">Around the clock, even while this phone sleeps: Isha watches your platforms, notices new comments and messages, reads your previous conversation with that person, and replies in context — warm and caring, like a girlfriend who looks after you.</div>
         </div>
         <label class="toggle-switch">
@@ -1005,7 +1056,7 @@
 
       <div class="switch-row v2-divider">
         <div class="switch-label-area">
-          <div class="switch-title">Watch comments &amp; mentions</div>
+          <div class="switch-title">কমেন্ট ও মেনশন দেখবে</div>
           <div class="switch-subtitle">New comments are followed and answered. You get a quiet summary later — never spam.</div>
         </div>
         <label class="toggle-switch">
@@ -1016,7 +1067,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Auto-reply to messages</div>
+          <div class="switch-title">মেসেজে স্বয়ংক্রিয় উত্তর দেবে</div>
           <div class="switch-subtitle">When you are away, Isha replies to your chats herself — naturally, from your previous conversations with each person.</div>
         </div>
         <label class="toggle-switch">
@@ -1027,7 +1078,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Read previous chats before replying</div>
+          <div class="switch-title">উত্তর দেওয়ার আগে আগের chat পড়বে</div>
           <div class="switch-subtitle">She studies your earlier conversation with that person first, so every reply fits perfectly and sounds personal.</div>
         </div>
         <label class="toggle-switch">
@@ -1038,7 +1089,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Quiet mode — “Isha, stay silent”</div>
+          <div class="switch-title">শান্ত মোড — “ইশা, চুপ করো”</div>
           <div class="switch-subtitle">The moment you turn this on (or tell her to stay silent), Isha stops talking and sends nothing at all — until you say otherwise.</div>
         </div>
         <label class="toggle-switch">
@@ -1050,7 +1101,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Call me when a message arrives</div>
+          <div class="switch-title">মেসেজ এলে ঘোষণা করবে</div>
           <div class="switch-subtitle">If anyone messages you, Isha calls out and tells you — who it is and on which platform — so you never miss anything. She respects your silent / DND mode.</div>
         </div>
         <label class="toggle-switch">
@@ -1061,7 +1112,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Read the message preview aloud</div>
+          <div class="switch-title">মেসেজ পড়ে শোনাবে</div>
           <div class="switch-subtitle">Off = she only says the sender's name. On = she also reads what they wrote.</div>
         </div>
         <label class="toggle-switch">
@@ -1082,18 +1133,82 @@
   </div>
 
 
+
+  <!-- 8b. Smart Reply — read first, then reply (V9) -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9 9.5l2 2 4-4.5"/></svg>
+      </div>
+      <div class="section-title">স্মার্ট রিপ্লাই · Smart Reply</div>
+    </div>
+    <div class="card">
+      <div class="switch-row">
+        <div class="switch-label-area">
+          <div class="switch-title">আগে পুরো conversation পড়বে</div>
+          <div class="switch-subtitle">কোনো মেসেজ পেলেই ইশা আগে পুরো আগের chat পড়ে বুঝবে — কার সাথে, কী কথা হয়েছিল। না বুঝে reply দেবে না।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSmartReadFirst" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">দরকার হলেই শুধু reply দেবে</div>
+          <div class="switch-subtitle">সব মেসেজে উত্তর দেবে না — যেখানে উত্তর দেওয়া সত্যিই দরকার, শুধু সেখানেই দেবে।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSmartReplyOnlyNeeded" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">নিজের মেসেজে reply দেবে না</div>
+          <div class="switch-subtitle">তুমি বা ইশা নিজে যা পাঠিয়েছো, সেখানে ভুল করে কখনো reply দেবে না।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSmartNeverSelf" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="switch-row" style="margin-top:14px;">
+        <div class="switch-label-area">
+          <div class="switch-title">গোপনীয় chat নিরাপদ রাখবে</div>
+          <div class="switch-subtitle">ব্যাংক, OTP, পাসওয়ার্ড বা ব্যক্তিগত গোপন কথায় কখনো reply দেবে না — তোমাকে জানিয়ে দেবে।</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSmartSensitiveGuard" checked/>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div style="margin-top:16px;">
+        <label class="field-label">Reply দেওয়ার আগে ভাবার সময়</label>
+        <select class="select-input" id="smartContextWaitSelect">
+          <option value="0">সাথে সাথে</option>
+          <option value="5" selected>৫ সেকেন্ড</option>
+          <option value="15">১৫ সেকেন্ড</option>
+          <option value="30">৩০ সেকেন্ড</option>
+        </select>
+        <div class="field-hint">ইশা একটু সময় নিয়ে পুরো context বুঝে তারপর reply পাঠাবে — মানুষের মতোই।</div>
+      </div>
+    </div>
+  </div>
+
   <!-- 9. Power System: Always Alive & Android Automation -->
   <div class="section">
     <div class="section-header">
       <div class="section-icon">
         <svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
       </div>
-      <div class="section-title">Power System — Always Alive</div>
+      <div class="section-title">পাওয়ার সিস্টেম — সবসময় জীবন্ত · Power System</div>
     </div>
     <div class="card">
       <div class="switch-row">
         <div class="switch-label-area">
-          <div class="switch-title">Keep Isha alive inside my phone — 24×7</div>
+          <div class="switch-title">আমার ফোনের ভিতরে ইশাকে জাগিয়ে রাখো — ২৪×৭</div>
           <div class="switch-subtitle">She stays living in this phone around the clock: after restart, after the screen sleeps, always ready when you call her name.</div>
         </div>
         <label class="toggle-switch">
@@ -1104,7 +1219,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Start automatically on boot</div>
+          <div class="switch-title">ফোন চালু হলেই ইশা শুরু হবে</div>
           <div class="switch-subtitle">After every restart, Isha wakes up on her own and resumes watching over your phone and socials.</div>
         </div>
         <label class="toggle-switch">
@@ -1115,7 +1230,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Keep screen &amp; connection awake</div>
+          <div class="switch-title">স্ক্রিন ও সংযোগ জাগিয়ে রাখো</div>
           <div class="switch-subtitle">While a session is active, the connection stays alive — no auto-off in the middle of your work.</div>
         </div>
         <label class="toggle-switch">
@@ -1128,7 +1243,7 @@
 
       <div class="switch-row v2-divider">
         <div class="switch-label-area">
-          <div class="switch-title">Full Android automation</div>
+          <div class="switch-title">পুরো Android অটোমেশন</div>
           <div class="switch-subtitle">Isha can modify your phone exactly as you say — open apps, tap, type, swipe, change settings, use the browser and terminal.</div>
         </div>
         <label class="toggle-switch">
@@ -1139,7 +1254,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Screen monitoring (Screen Vision)</div>
+          <div class="switch-title">স্ক্রিন মনিটরিং (স্ক্রিন ভিশন)</div>
           <div class="switch-subtitle">Isha can see and understand your screen — only when you start Screen Vision yourself. She never watches secretly.</div>
         </div>
         <label class="toggle-switch">
@@ -1150,7 +1265,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Long commands, step by step</div>
+          <div class="switch-title">লম্বা কমান্ড ধাপে ধাপে করবে</div>
           <div class="switch-subtitle">Big multi-step jobs are broken into steps and finished one by one — she keeps going, verifies each step, and reports progress until it's fully done.</div>
         </div>
         <label class="toggle-switch">
@@ -1161,7 +1276,7 @@
 
       <div class="switch-row" style="margin-top:14px;">
         <div class="switch-label-area">
-          <div class="switch-title">Ask me before sensitive actions</div>
+          <div class="switch-title">সংবেদনশীল কাজের আগে আমাকে জিজ্ঞেস করবে</div>
           <div class="switch-subtitle">Before sending money, deleting things, or anything irreversible, Isha always confirms with you first.</div>
         </div>
         <label class="toggle-switch">
@@ -1191,7 +1306,7 @@
       <div class="section-icon">
         <svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M3 13a2 2 0 0 1 2-2h1v6H5a2 2 0 0 1-2-2v-2z"/><path d="M21 13a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2v-2z"/><path d="M18 17v1a3 3 0 0 1-3 3h-2"/></svg>
       </div>
-      <div class="section-title">Support Center</div>
+      <div class="section-title">সাপোর্ট সেন্টার · Support Center</div>
     </div>
     <div class="card">
       <div class="support-intro">Need a hand with Isha? Reach Shù Vrô directly on any platform below — usually replies fast.</div>
@@ -1481,6 +1596,15 @@
       if (longVal !== undefined && $id('switchLongCommands')) $id('switchLongCommands').checked = !!longVal;
       const confirmVal = s.confirmSensitiveActions !== undefined ? s.confirmSensitiveActions : s.confirmSensitive;
       if (confirmVal !== undefined && $id('switchConfirmSensitive')) $id('switchConfirmSensitive').checked = !!confirmVal;
+      if (s.useElevenLabs !== undefined && $id('switchUseElevenLabs')) $id('switchUseElevenLabs').checked = !!s.useElevenLabs;
+      if (s.elevenLabsApiKey !== undefined && $id('elevenApiKeyInput')) $id('elevenApiKeyInput').value = s.elevenLabsApiKey || '';
+      if (s.elevenLabsVoiceId !== undefined && $id('elevenVoiceIdInput')) $id('elevenVoiceIdInput').value = s.elevenLabsVoiceId || '';
+      if (s.elevenLabsModel !== undefined && $id('elevenModelSelect')) $id('elevenModelSelect').value = s.elevenLabsModel;
+      if (s.smartReadFirst !== undefined && $id('switchSmartReadFirst')) $id('switchSmartReadFirst').checked = !!s.smartReadFirst;
+      if (s.smartReplyOnlyNeeded !== undefined && $id('switchSmartReplyOnlyNeeded')) $id('switchSmartReplyOnlyNeeded').checked = !!s.smartReplyOnlyNeeded;
+      if (s.smartNeverSelf !== undefined && $id('switchSmartNeverSelf')) $id('switchSmartNeverSelf').checked = !!s.smartNeverSelf;
+      if (s.smartSensitiveGuard !== undefined && $id('switchSmartSensitiveGuard')) $id('switchSmartSensitiveGuard').checked = !!s.smartSensitiveGuard;
+      if (s.smartContextWaitSec !== undefined && $id('smartContextWaitSelect')) $id('smartContextWaitSelect').value = String(s.smartContextWaitSec);
       updateVoiceLockUI();
       if (s.youtubeEnabled !== undefined) {
         document.getElementById('switchYouTube').checked = s.youtubeEnabled;
@@ -1528,7 +1652,16 @@
       automationEnabled: $checked('switchAutomationMaster'),
       screenMonitoring: $checked('switchScreenMonitor'),
       longCommandMode: $checked('switchLongCommands'),
-      confirmSensitiveActions: $checked('switchConfirmSensitive')
+      confirmSensitiveActions: $checked('switchConfirmSensitive'),
+      useElevenLabs: $checked('switchUseElevenLabs'),
+      elevenLabsApiKey: ($id('elevenApiKeyInput') ? $id('elevenApiKeyInput').value.trim() : ''),
+      elevenLabsVoiceId: ($id('elevenVoiceIdInput') ? $id('elevenVoiceIdInput').value.trim() : ''),
+      elevenLabsModel: ($id('elevenModelSelect') ? $id('elevenModelSelect').value : ''),
+      smartReadFirst: $checked('switchSmartReadFirst'),
+      smartReplyOnlyNeeded: $checked('switchSmartReplyOnlyNeeded'),
+      smartNeverSelf: $checked('switchSmartNeverSelf'),
+      smartSensitiveGuard: $checked('switchSmartSensitiveGuard'),
+      smartContextWaitSec: parseInt(($id('smartContextWaitSelect') ? $id('smartContextWaitSelect').value : '5'), 10) || 0
     };
 
     if (!payload.apiKey) {

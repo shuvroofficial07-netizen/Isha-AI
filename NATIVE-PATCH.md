@@ -372,3 +372,48 @@ UI-তে progress chip তৈরি আছে (`setTaskProgress`/`clearTaskProg
 11. Always-alive (§6.2): reboot/kill/battery-saver-এর পরেও service ফিরে আসে; HUD-এ alive status ঠিক থাকে।
 12. Automation + screen (§6.3): Screen Vision consent ছাড়া screen দেখে না; sensitive কাজে confirm চায়।
 13. Long commands (§6.4): বড় task ধাপে ধাপে শেষ, progress chip চলে, মাঝপথে kill হলেও resume, "stop"-এ থামে।
+14. ElevenLabs (§8): key সেট করলে TTS ElevenLabs দিয়ে যায় (fallback: system TTS); বাংলা উচ্চারণ ঠিক আছে।
+15. Smart Reply (§8): না বুঝে reply দেয় না; নিজের মেসেজে reply করে না; sensitive chat-এ owner-drop হয়।
+
+---
+
+## §8 Smart Reply + ElevenLabs Natural Voice (Phase 9)
+
+HTML settings থেকে আসা keys (parser-এ যোগ করো):
+- ElevenLabs: `useElevenLabs` (default true), `elevenLabsApiKey`, `elevenLabsVoiceId`,
+  `elevenLabsModel` (default `eleven_multilingual_v2` — বাংলা সাপোর্ট করে)।
+- Smart Reply: `smartReadFirst` (default true), `smartReplyOnlyNeeded` (default true),
+  `smartNeverSelf` (default true), `smartSensitiveGuard` (default true),
+  `smartContextWaitSec` (default 5)।
+
+### 8.1 ElevenLabs TTS routing
+
+- যখন `useElevenLabs=true` এবং key আছে: Isha-র সহকারী উত্তরগুলো
+  `POST https://api.elevenlabs.io/v1/text-to-speech/{voiceId}` দিয়ে নাও
+  (header `xi-api-key: <key>`, body `model_id`, `voice_settings{stability:0.45, similarity_boost:0.75, style:0.35}`),
+  audio stream player-এ বাজাও। বাংলা text-এর জন্য `eleven_multilingual_v2` ব্যবহার করো।
+- network fail / quota শেষ হলে নীরবে system TTS-এ fallback করো (কখনো ব্যবহারকারীকে আটকে দিয়ো না)।
+- key কখনো log-এ ছাপো না; EncryptedSharedPreferences-এ রাখো।
+
+### 8.2 Smart Reply — আগে পড়ো, বুঝো, তারপর সিদ্ধান্ত
+
+§5-এর pipeline-এর আগে এই “read → understand → decide” ধাপটা বসাও (keys বন্ধ থাকলে §5 অনুযায়ী চলবে):
+
+1. **Read**: একই conversation-এর শেষ অন্তত ২০টা মেসেজ পড়ো (sender, timestamp, text)।
+   Notification-এর group থেকে পুরো thread নাও — শুধু নতুন মেসেজ নয়।
+2. **Context wait**: `smartContextWaitSec` সেকেন্ড অপেক্ষা করো (default 5) —
+   মানুষ যেমন একটু ভেবে উত্তর দেয়। এই সময়ে আরও মেসেজ এলে নতুন context আবার পড়ো (debounce)।
+3. **Decide — reply দরকার কি না**: LLM-কে context দিয়ে জিজ্ঞেস করো:
+   “এই মেসেজে উত্তর দেওয়া কি সত্যিই দরকার? YES/NO + কারণ।”
+   - `smartReplyOnlyNeeded=true` হলে NO হলে reply পাঠিয়ো না — শুধু owner-কে জানাও (silent log)।
+   - প্রশ্ন/অনুরোধ/সাহায্য চাওয়া থাকলে সাধারণত YES।
+   - শুধু “👍/ok/thanks” জাতীয় মেসেজে NO (ডিফল্ট)।
+4. **Self-guard** (`smartNeverSelf`): শেষ মেসেজের sender যদি owner/Isha নিজে হয় → reply বন্ধ।
+   Loop সুরক্ষা: একই thread-এ পরপর ৩টার বেশি auto-reply নয়।
+5. **Sensitive guard** (`smartSensitiveGuard`): context-এ bank/OTP/password/ব্যক্তিগত গোপন কথা
+   থাকলে reply বন্ধ + owner-কে notification (“⚠️ Sensitive chat — Isha চুপ আছে”)।
+6. **Reply**: YES হলে context অনুযায়ী স্বাভাবিক, owner-এর ভঙ্গিতে reply তৈরি করে পাঠাও
+   (§5-এর typing delay/rate-limit সহ)। পাঠানোর আগে আবার check: thread এখনো একই কি না।
+
+টেস্ট: (a) সাধারণ প্রশ্নে reply দেয় (b) “ok thanks”-এ reply দেয় না (c) নিজের মেসেজে reply করে না
+(d) OTP চ্যাটে চুপ থাকে + owner-কে জানায় (e) wait time শেষ হওয়ার আগে reply যায় না।
