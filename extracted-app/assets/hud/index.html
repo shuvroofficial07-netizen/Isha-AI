@@ -527,6 +527,8 @@
   .control-dock{ border:1px solid rgba(255,95,162,.30); background:linear-gradient(180deg, rgba(26,4,11,.88), rgba(10,1,4,.82)); box-shadow:0 10px 36px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 18px rgba(255,45,141,.10); }
   .hdr-btn:focus-visible,.dock-btn:focus-visible,.center-mic-btn:focus-visible,.brand-area:focus-visible,.reactor-housing:focus-visible{ outline:2px solid var(--isha-gold); outline-offset:2px; }
   .credit-line{ text-align:center; margin-top:9px; font-family:var(--font-mono); font-size:.60rem; font-weight:700; letter-spacing:.30em; text-transform:uppercase; color:rgba(255,210,122,.72); }
+  .support-open-btn{ display:block; margin:10px auto 0; padding:10px 26px; border-radius:999px; border:1px solid rgba(255,210,122,.55); background:linear-gradient(135deg, rgba(255,95,162,.24), rgba(255,210,122,.14)); color:#ffe9f4; font-family:var(--font-mono); font-size:.68rem; font-weight:800; letter-spacing:.22em; text-transform:uppercase; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:0 6px 20px rgba(255,45,141,.18); }
+  .support-open-btn:active{ transform:scale(.96); }
   /* Support center sheet */
   .support-sheet{ position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center; }
   .support-sheet[hidden]{ display:none !important; }
@@ -757,6 +759,7 @@
       </button>
     </nav>
     <div class="credit-line">Isha AI BY Shù Vrô</div>
+    <button type="button" id="btn-support-open" class="support-open-btn" aria-label="Open support center">Support Center</button>
   </footer>
 
   <!-- Isha AI Support Center sheet -->
@@ -1069,6 +1072,8 @@
     }
   }
   if (supportBtn) supportBtn.addEventListener('click', openSupport);
+  var supportOpenBtn = document.getElementById('btn-support-open');
+  if (supportOpenBtn) supportOpenBtn.addEventListener('click', openSupport);
   if (supportCloseBtn) supportCloseBtn.addEventListener('click', closeSupport);
   if (supportSheet) {
     supportSheet.querySelectorAll('[data-close-support]').forEach(function(el) {

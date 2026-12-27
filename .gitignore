@@ -25,3 +25,7 @@ __pycache__/
 # The private signing key must NEVER be committed; keep a personal backup.
 IshaAI.apk
 isha_signing_key.pem
+# Dropbox upload copies (full APK split parts, 176 MB total)
+IshaAI-full.apk.part1
+IshaAI-full.apk.part2
+JOIN-INSTRUCTIONS.txt
